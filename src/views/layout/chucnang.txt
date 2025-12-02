@@ -1,0 +1,19 @@
+#nhân viên 
+Quản lý đánh giá và bình luận
+Quản lý hóa đơn
+Quản lý tài khoản cá nhân
+#Khách hàng 
+Quản lý giỏ hang
+Quản lý sản phẩm yêu thích
+Quản lý đơn hàng cá nhân
+Viết Bình luận và đánh giá
+Quản lý tài khoản cá nhân
+#quản lý
+Quản lý danh mục
+Quản lý sản phẩm
+Quản lý tài khoản 
+Quản lý khuyến mãi 
+Quản lý kho
+Báo cáo thống kê
+Đăng nhập
+Đăng ký 

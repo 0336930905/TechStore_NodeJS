@@ -1,0 +1,679 @@
+<!-- Main Content -->
+<div class="main-content">
+    <div class="container py-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/" class="text-decoration-none">
+                        <i class="fas fa-home"></i> Trang chủ
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/products" class="text-decoration-none">
+                        <i class="fas fa-shopping-bag"></i> Sản phẩm
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <i class="fas fa-shopping-cart"></i> Giỏ hàng
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="text-center">
+                    <h1 class="h2 fw-bold text-primary mb-2">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        Giỏ hàng của tôi
+                    </h1>
+                    <p class="text-muted">Quản lý các sản phẩm trong giỏ hàng của bạn</p>
+                </div>
+            </div>
+        </div>
+
+        <% if (cartItems && cartItems.length > 0) { %>
+        <div class="row g-4">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                <!-- Cart Items -->
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-shopping-cart me-2"></i>
+                            Giỏ hàng của bạn (<%= itemCount %> sản phẩm)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <% if (cartItems && cartItems.length > 0) { %>
+                            <% cartItems.forEach(item => { %>
+                            <div class="cart-item row align-items-center py-3 border-bottom" data-item-id="<%= item.id %>">
+                                <!-- Product Image -->
+                                <div class="col-md-2 col-3">
+                                    <img src="<%= item.hinh_anh ? item.hinh_anh.duong_dan_hinh : '/images/placeholder.jpg' %>" 
+                                         class="img-fluid rounded" 
+                                         alt="<%= item.ten_san_pham %>"
+                                         style="height: 80px; object-fit: cover;">
+                                </div>
+                                
+                                <!-- Product Info -->
+                                <div class="col-md-4 col-9">
+                                    <h6 class="mb-1">
+                                        <a href="/product/<%= item.id_san_pham %>" class="text-decoration-none">
+                                            <%= item.ten_san_pham %>
+                                        </a>
+                                    </h6>
+                                    <small class="text-muted">Kích thước: <%= item.ten_kich_thuoc %></small>
+                                    
+                                    <!-- Promotion Badge - MỚI -->
+                                    <% if (item.co_khuyen_mai && item.phan_tram_giam > 0) { %>
+                                    <div class="mt-1">
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-tag"></i>
+                                            Giảm <%= item.phan_tram_giam %>%
+                                        </span>
+                                        <% if (item.ten_khuyen_mai) { %>
+                                        <small class="text-success d-block">
+                                            <%= item.ten_khuyen_mai %>
+                                        </small>
+                                        <% } %>
+                                    </div>
+                                    <% } %>
+                                </div>
+                                
+                                <!-- Price Info - CẬP NHẬT -->
+                                <div class="col-md-2 col-6 text-center">
+                                    <% if (item.co_khuyen_mai && item.gia_khuyen_mai < item.gia_goc) { %>
+                                        <div class="fw-bold text-danger">
+                                            <%= new Intl.NumberFormat('vi-VN').format(item.gia_khuyen_mai) %>₫
+                                        </div>
+                                        <small class="text-muted text-decoration-line-through">
+                                            <%= new Intl.NumberFormat('vi-VN').format(item.gia_goc) %>₫
+                                        </small>
+                                        <small class="text-success d-block">
+                                            Tiết kiệm: <%= new Intl.NumberFormat('vi-VN').format(item.tiet_kiem_don_vi) %>₫
+                                        </small>
+                                    <% } else { %>
+                                        <div class="fw-bold text-primary">
+                                            <%= new Intl.NumberFormat('vi-VN').format(item.gia) %>₫
+                                        </div>
+                                    <% } %>
+                                </div>
+                                
+                                <!-- Quantity -->
+                                <div class="col-md-2 col-6">
+                                    <div class="input-group input-group-sm">
+                                        <button class="btn btn-outline-secondary decrease-qty" type="button" data-item-id="<%= item.id %>">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number" class="form-control text-center quantity-input" 
+                                               value="<%= item.so_luong %>" min="1" max="99" 
+                                               data-item-id="<%= item.id %>">
+                                        <button class="btn btn-outline-secondary increase-qty" type="button" data-item-id="<%= item.id %>">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Total Price - CẬP NHẬT -->
+                                <div class="col-md-2 col-12 text-end">
+                                    <% if (item.co_khuyen_mai && item.thanh_tien_khuyen_mai < item.thanh_tien_goc) { %>
+                                        <div class="fw-bold text-danger item-total">
+                                            <%= new Intl.NumberFormat('vi-VN').format(item.thanh_tien_khuyen_mai) %>₫
+                                        </div>
+                                        <small class="text-muted text-decoration-line-through">
+                                            <%= new Intl.NumberFormat('vi-VN').format(item.thanh_tien_goc) %>₫
+                                        </small>
+                                        <small class="text-success d-block">
+                                            Tiết kiệm: <%= new Intl.NumberFormat('vi-VN').format(item.tiet_kiem_tong) %>₫
+                                        </small>
+                                    <% } else { %>
+                                        <div class="fw-bold text-primary item-total">
+                                            <%= new Intl.NumberFormat('vi-VN').format(item.thanh_tien) %>₫
+                                        </div>
+                                    <% } %>
+                                    
+                                    <button class="btn btn-link text-danger p-0 mt-2 remove-item" 
+                                            data-item-id="<%= item.id %>">
+                                        <i class="fas fa-trash"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                            <% }) %>
+                        <% } else { %>
+                            <div class="text-center py-5">
+                                <i class="fas fa-shopping-cart text-muted" style="font-size: 4rem;"></i>
+                                <h4 class="mt-3 text-muted">Giỏ hàng trống</h4>
+                                <p class="text-muted">Hãy thêm sản phẩm vào giỏ hàng để tiếp tục mua sắm</p>
+                                <a href="/products" class="btn btn-primary">
+                                    <i class="fas fa-shopping-bag me-2"></i>
+                                    Tiếp tục mua sắm
+                                </a>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="col-lg-4">
+                <!-- Order Summary -->
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-receipt me-2"></i>
+                            Tóm tắt đơn hàng
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <!-- Tạm tính (giá gốc trước khuyến mãi) - CẬP NHẬT -->
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tạm tính (<%= itemCount || 0 %> sản phẩm):</span>
+                            <span id="subtotal-original">
+                                <%= new Intl.NumberFormat('vi-VN').format(subtotalOriginal || finalTotal || 0) %>₫
+                            </span>
+                        </div>
+                        
+                        <!-- Khuyến mãi (nếu có) - CẬP NHẬT -->
+                        <% if (typeof totalDiscount !== 'undefined' && totalDiscount && totalDiscount > 0) { %>
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>
+                                <i class="fas fa-tag me-1"></i>
+                                Khuyến mãi:
+                            </span>
+                            <span>-<%= new Intl.NumberFormat('vi-VN').format(totalDiscount) %>₫</span>
+                        </div>
+                        
+                        <!-- Tạm tính sau khuyến mãi -->
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tạm tính sau KM:</span>
+                            <span class="fw-bold" id="subtotal-after-promotion">
+                                <%= new Intl.NumberFormat('vi-VN').format(subtotalAfterPromotion || finalTotal || 0) %>₫
+                            </span>
+                        </div>
+                        <% } %>
+                        
+                        <!-- Phí vận chuyển - CẬP NHẬT -->
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>
+                                Phí vận chuyển:
+                                <% if (typeof isFreeShipping !== 'undefined' && !isFreeShipping) { %>
+                                <i class="fas fa-info-circle text-muted ms-1" 
+                                   data-bs-toggle="tooltip" 
+                                   title="Miễn phí vận chuyển cho đơn hàng từ <%= typeof shipping !== 'undefined' && shipping.threshold ? new Intl.NumberFormat('vi-VN').format(shipping.threshold) : '200,000' %>₫"></i>
+                                <% } %>
+                            </span>
+                            <span class="<%= (typeof isFreeShipping !== 'undefined' && isFreeShipping) ? 'text-success' : 'text-primary' %>">
+                                <% if (typeof isFreeShipping !== 'undefined' && isFreeShipping) { %>
+                                    <i class="fas fa-gift me-1"></i>
+                                    Miễn phí
+                                <% } else { %>
+                                    <%= new Intl.NumberFormat('vi-VN').format(shippingFee || 30000) %>₫
+                                <% } %>
+                            </span>
+                        </div>
+                        
+                        <!-- Thông báo miễn phí vận chuyển - CẬP NHẬT -->
+                        <% if (typeof isFreeShipping !== 'undefined' && !isFreeShipping && typeof amountToFreeShipping !== 'undefined' && amountToFreeShipping > 0) { %>
+                        <div class="alert alert-info py-2 px-3 mb-3">
+                            <small>
+                                <i class="fas fa-truck me-1"></i>
+                                Mua thêm <strong><%= new Intl.NumberFormat('vi-VN').format(amountToFreeShipping) %>₫</strong> 
+                                để được <strong>miễn phí vận chuyển</strong>!
+                            </small>
+                        </div>
+                        <% } %>
+                        
+                        <hr>
+                        
+                        <!-- Tổng cộng - CẬP NHẬT -->
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong class="h6">Tổng cộng:</strong>
+                            <strong class="text-danger h5" id="final-total">
+                                <%= new Intl.NumberFormat('vi-VN').format(finalTotal || subtotalAfterPromotion || 0) %>₫
+                            </strong>
+                        </div>
+                        
+                        <!-- Thông báo tiết kiệm - CẬP NHẬT -->
+                        <% if (typeof totalDiscount !== 'undefined' && totalDiscount && totalDiscount > 0) { %>
+                        <div class="alert alert-success small text-center mb-3">
+                            <i class="fas fa-trophy me-1"></i>
+                            Bạn đã tiết kiệm được <strong><%= new Intl.NumberFormat('vi-VN').format(totalDiscount) %>₫</strong>
+                            <% if (typeof isFreeShipping !== 'undefined' && isFreeShipping) { %> + phí vận chuyển!<% } else { %>!<% } %>
+                        </div>
+                        <% } else if (typeof isFreeShipping !== 'undefined' && isFreeShipping) { %>
+                        <div class="alert alert-success small text-center mb-3">
+                            <i class="fas fa-shipping-fast me-1"></i>
+                            Bạn được <strong>miễn phí vận chuyển</strong>!
+                        </div>
+                        <% } %>
+                        
+                        <!-- Nút thanh toán - CẬP NHẬT -->
+                        <div class="d-grid gap-2">
+                            <% if (cartItems && cartItems.length > 0) { %>
+                            <a href="/checkout" class="btn btn-primary btn-lg">
+                                <i class="fas fa-credit-card me-2"></i>
+                                Thanh toán <%= new Intl.NumberFormat('vi-VN').format(finalTotal || subtotalAfterPromotion || 0) %>₫
+                            </a>
+                            <% } else { %>
+                            <button class="btn btn-secondary btn-lg" disabled>
+                                <i class="fas fa-shopping-cart me-2"></i>
+                                Giỏ hàng trống
+                            </button>
+                            <% } %>
+                            <a href="/products" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Tiếp tục mua sắm
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Info -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">
+                            <i class="fas fa-truck me-2"></i>
+                            Thông tin vận chuyển
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-1"><i class="fas fa-check-circle text-success"></i></div>
+                            <div class="col-11"><small>Miễn phí vận chuyển toàn quốc</small></div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-1"><i class="fas fa-clock text-warning"></i></div>
+                            <div class="col-11"><small>Giao hàng trong 2-3 ngày</small></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-1"><i class="fas fa-shield-alt text-info"></i></div>
+                            <div class="col-11"><small>Đảm bảo chất lượng 100%</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% } else { %>
+        <!-- Empty Cart -->
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-shopping-cart text-muted mb-3" style="font-size: 4rem;"></i>
+                        <h3 class="mb-3">Giỏ hàng của bạn đang trống</h3>
+                        <p class="text-muted mb-4">Hãy khám phá các sản phẩm tuyệt vời của chúng tôi</p>
+                        <a href="/products" class="btn btn-primary btn-lg">
+                            <i class="fas fa-shopping-bag me-2"></i>
+                            Mua sắm ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- Thêm section áp dụng khuyến mãi -->
+        <div class="row mt-4">
+         
+            
+            <div class="col-lg-4">
+                <!-- Promotion Section - MỚI -->
+            
+                
+                <!-- Order Summary - CẬP NHẬT -->
+             
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h6>Đang xử lý...</h6>
+                <p class="text-muted mb-0">Vui lòng chờ</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Constants for shipping calculation - CẬP NHẬT
+const FREE_SHIPPING_THRESHOLD = <%= typeof shipping !== 'undefined' && shipping.threshold ? shipping.threshold : 200000 %>;
+const SHIPPING_FEE = <%= typeof shipping !== 'undefined' && shipping.fee ? shipping.fee : 30000 %>;
+
+// Update cart totals with shipping calculation - CẬP NHẬT
+function updateCartTotals() {
+    let subtotalOriginal = 0;
+    let subtotalAfterPromotion = 0;
+    let totalDiscount = 0;
+    let itemCount = 0;
+    
+    // Tính tổng cho tất cả sản phẩm trong giỏ (không phụ thuộc vào checkbox)
+    document.querySelectorAll('.cart-item').forEach(cartItem => {
+        const qtyInput = cartItem.querySelector('.quantity-input');
+        if (!qtyInput) return;
+        
+        const quantity = parseInt(qtyInput.value) || 0;
+        itemCount += quantity;
+        
+        // Lấy giá gốc
+        const originalPriceElement = cartItem.querySelector('.text-decoration-line-through');
+        const currentPriceElement = cartItem.querySelector('.fw-bold.text-danger, .fw-bold.text-primary');
+        
+        if (originalPriceElement && currentPriceElement) {
+            // Có khuyến mãi
+            const originalPrice = parseInt(originalPriceElement.textContent.replace(/[^\d]/g, '')) || 0;
+            const currentPrice = parseInt(currentPriceElement.textContent.replace(/[^\d]/g, '')) || 0;
+            
+            subtotalOriginal += originalPrice * quantity;
+            subtotalAfterPromotion += currentPrice * quantity;
+        } else if (currentPriceElement) {
+            // Không có khuyến mãi
+            const price = parseInt(currentPriceElement.textContent.replace(/[^\d]/g, '')) || 0;
+            subtotalOriginal += price * quantity;
+            subtotalAfterPromotion += price * quantity;
+        }
+    });
+    
+    totalDiscount = subtotalOriginal - subtotalAfterPromotion;
+    
+    // Tính phí vận chuyển
+    const shippingFee = subtotalAfterPromotion >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+    const isFreeShipping = subtotalAfterPromotion >= FREE_SHIPPING_THRESHOLD;
+    const amountToFreeShipping = isFreeShipping ? 0 : FREE_SHIPPING_THRESHOLD - subtotalAfterPromotion;
+    
+    // Tổng cuối cùng
+    const finalTotal = subtotalAfterPromotion + shippingFee;
+    
+    // Cập nhật giao diện
+    updateCartDisplay(subtotalOriginal, subtotalAfterPromotion, totalDiscount, shippingFee, isFreeShipping, amountToFreeShipping, finalTotal, itemCount);
+}
+
+// Hàm cập nhật hiển thị - CẬP NHẬT với VND formatting
+function updateCartDisplay(subtotalOriginal, subtotalAfterPromotion, totalDiscount, shippingFee, isFreeShipping, amountToFreeShipping, finalTotal, itemCount) {
+    // Cập nhật tạm tính gốc
+    const subtotalOriginalElement = document.getElementById('subtotal-original');
+    if (subtotalOriginalElement) {
+        subtotalOriginalElement.textContent = formatVND(subtotalOriginal || 0);
+    }
+    
+    // Cập nhật tạm tính sau khuyến mãi
+    const subtotalAfterPromotionElement = document.getElementById('subtotal-after-promotion');
+    if (subtotalAfterPromotionElement) {
+        subtotalAfterPromotionElement.textContent = formatVND(subtotalAfterPromotion || 0);
+    }
+    
+    // Cập nhật tổng cuối
+    const finalTotalElement = document.getElementById('final-total');
+    if (finalTotalElement) {
+        finalTotalElement.textContent = formatVND(finalTotal || 0);
+    }
+    
+    // Cập nhật thông tin phí vận chuyển
+    updateShippingDisplay(shippingFee, isFreeShipping, amountToFreeShipping);
+    
+    // Cập nhật nút thanh toán
+    const checkoutBtn = document.querySelector('a[href="/checkout"]');
+    if (checkoutBtn && finalTotal > 0) {
+        const btnText = checkoutBtn.innerHTML.replace(/[\d,]+₫/, formatVND(finalTotal));
+        checkoutBtn.innerHTML = btnText;
+    }
+}
+
+// Hàm cập nhật hiển thị phí vận chuyển - CẬP NHẬT
+function updateShippingDisplay(shippingFee, isFreeShipping, amountToFreeShipping) {
+    // Tìm phần tử hiển thị phí vận chuyển
+    const shippingElements = document.querySelectorAll('.d-flex.justify-content-between');
+    let shippingRow = null;
+    
+    shippingElements.forEach(element => {
+        if (element.textContent.includes('Phí vận chuyển')) {
+            shippingRow = element;
+        }
+    });
+    
+    if (shippingRow) {
+        const shippingValueElement = shippingRow.querySelector('span:last-child');
+        if (shippingValueElement) {
+            if (isFreeShipping) {
+                shippingValueElement.className = 'text-success';
+                shippingValueElement.innerHTML = '<i class="fas fa-gift me-1"></i>Miễn phí';
+            } else {
+                shippingValueElement.className = 'text-primary';
+                shippingValueElement.textContent = formatVND(shippingFee);
+            }
+        }
+    }
+    
+    // Cập nhật thông báo miễn phí vận chuyển
+    updateFreeShippingAlert(isFreeShipping, amountToFreeShipping);
+}
+
+// Hàm cập nhật thông báo miễn phí vận chuyển - CẬP NHẬT
+function updateFreeShippingAlert(isFreeShipping, amountToFreeShipping) {
+    let alertElement = document.querySelector('.alert-info');
+    
+    if (!isFreeShipping && amountToFreeShipping > 0) {
+        if (!alertElement) {
+            // Tạo thông báo mới
+            alertElement = document.createElement('div');
+            alertElement.className = 'alert alert-info py-2 px-3 mb-3';
+            
+            // Tìm vị trí để chèn (sau phí vận chuyển, trước hr)
+            const hrElement = document.querySelector('.card-body hr');
+            if (hrElement) {
+                hrElement.parentNode.insertBefore(alertElement, hrElement);
+            }
+        }
+        
+        alertElement.innerHTML = `
+            <small>
+                <i class="fas fa-truck me-1"></i>
+                Mua thêm <strong>${formatVND(amountToFreeShipping)}</strong> 
+                để được <strong>miễn phí vận chuyển</strong>!
+            </small>
+        `;
+        alertElement.style.display = 'block';
+    } else if (alertElement) {
+        alertElement.style.display = 'none';
+    }
+}
+
+// Hàm format VND - MỚI
+function formatVND(amount) {
+    return Math.round(amount).toLocaleString('vi-VN') + '₫';
+}
+
+// Hàm cập nhật số lượng - CẬP NHẬT với safe checking và server response
+async function updateQuantity(itemId, newQuantity) {
+    if (newQuantity < 1) {
+        return removeFromCart(itemId);
+    }
+    
+    if (newQuantity > 99) {
+        showToast('Số lượng tối đa là 99', 'warning');
+        const qtyInput = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+        if (qtyInput) {
+            qtyInput.value = qtyInput.getAttribute('data-current-value') || 1;
+        }
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/api/cart/update', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                itemId: itemId,
+                quantity: parseInt(newQuantity)
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            const qtyInput = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+            if (qtyInput) {
+                qtyInput.setAttribute('data-current-value', newQuantity);
+                qtyInput.value = newQuantity;
+            }
+            
+            updateItemTotal(itemId, newQuantity);
+            
+            // Sử dụng dữ liệu từ server nếu có, nếu không thì tính lại client-side
+            if (result.cartSummary) {
+                updateCartDisplayFromServer(result.cartSummary);
+            } else {
+                updateCartTotals(); // Fallback to client-side calculation
+            }
+            
+            showToast(result.message);
+        } else {
+            showToast(result.message, 'danger');
+            const qtyInput = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+            if (qtyInput) {
+                qtyInput.value = qtyInput.getAttribute('data-current-value') || 1;
+            }
+        }
+    } catch (error) {
+        console.error('Update quantity error:', error);
+        showToast('Lỗi kết nối', 'danger');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Hàm mới để cập nhật từ dữ liệu server - MỚI
+function updateCartDisplayFromServer(cartSummary) {
+    const {
+        subtotalOriginal = 0,
+        subtotalAfterPromotion = 0,
+        totalDiscount = 0,
+        shippingFee = 0,
+        isFreeShipping = false,
+        amountToFreeShipping = 0,
+        finalTotal = 0,
+        itemCount = 0
+    } = cartSummary;
+    
+    updateCartDisplay(
+        subtotalOriginal,
+        subtotalAfterPromotion,
+        totalDiscount,
+        shippingFee,
+        isFreeShipping,
+        amountToFreeShipping,
+        finalTotal,
+        itemCount
+    );
+}
+
+// Hàm utility để hiển thị loading và toast - CẬP NHẬT
+function showLoading(message = 'Đang xử lý...') {
+    // Implementation for loading indicator
+    const loadingModal = document.getElementById('loadingModal');
+    if (loadingModal) {
+        const modal = new bootstrap.Modal(loadingModal);
+        modal.show();
+    }
+}
+
+function hideLoading() {
+    // Implementation for hiding loading
+    const loadingModal = document.getElementById('loadingModal');
+    if (loadingModal) {
+        const modal = bootstrap.Modal.getInstance(loadingModal);
+        if (modal) {
+            modal.hide();
+        }
+    }
+}
+
+function showToast(message, type = 'success') {
+    // Simple implementation - có thể thay thế bằng toast library
+    const alertClass = type === 'success' ? 'alert-success' : 
+                     type === 'warning' ? 'alert-warning' : 
+                     type === 'danger' ? 'alert-danger' : 'alert-info';
+    
+    const toast = document.createElement('div');
+    toast.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 3000);
+}
+
+// Khởi tạo khi trang load xong
+document.addEventListener('DOMContentLoaded', function() {
+    // Khởi tạo Bootstrap tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Tính toán ban đầu nếu có sản phẩm
+    if (document.querySelectorAll('.cart-item').length > 0) {
+        updateCartTotals();
+    }
+    
+    // ... existing event listeners ...
+});
+</script>
+
+<style>
+.promotion-item {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.promotion-item:hover {
+    background-color: #f8f9fa;
+    border-color: #007bff !important;
+}
+
+.cart-item {
+    transition: all 0.3s ease;
+}
+
+.cart-item:hover {
+    background-color: #f8f9fa;
+}
+
+.promotion-badge {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+    }
+}
+</style>

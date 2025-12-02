@@ -1,0 +1,608 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/inventory">Quản lý kho hàng</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Lịch sử xuất nhập</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-history text-primary me-2"></i>
+                Lịch sử xuất nhập kho
+            </h2>
+            <p class="text-muted mb-0">Theo dõi tất cả giao dịch xuất nhập kho</p>
+        </div>
+        <div class="btn-group">
+            <a href="/admin/inventory" class="btn btn-outline-primary">
+                <i class="fas fa-warehouse me-2"></i>Quản lý kho
+            </a>
+            <button class="btn btn-success" onclick="exportHistory()">
+                <i class="fas fa-download me-2"></i>Xuất Excel
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <% if (success) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+    
+    <% if (error) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng giao dịch
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= historyStats.tong_giao_dich || 0 %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exchange-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Tổng nhập
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= (historyStats.tong_nhap || 0).toLocaleString('vi-VN') %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-plus-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Tổng xuất
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= (historyStats.tong_xuat || 0).toLocaleString('vi-VN') %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-minus-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Lần nhập / Lần xuất
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= historyStats.so_lan_nhap || 0 %> / <%= historyStats.so_lan_xuat || 0 %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-bar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-secondary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">
+                                Giao dịch cuối
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <% if (historyStats.ngay_giao_dich_cuoi) { %>
+                                    <%= new Date(historyStats.ngay_giao_dich_cuoi).toLocaleDateString('vi-VN') %>
+                                <% } else { %>
+                                    Chưa có
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-search me-2"></i>Tìm kiếm và lọc
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="/admin/inventory/history" class="row g-3">
+                <div class="col-md-3">
+                    <label for="search" class="form-label">Tìm kiếm</label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="search" 
+                           name="search" 
+                           value="<%= filters.search %>"
+                           placeholder="Tên sản phẩm, lý do...">
+                </div>
+
+                <div class="col-md-2">
+                    <label for="type" class="form-label">Loại giao dịch</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">Tất cả</option>
+                        <option value="nhap" <%= filters.type === 'nhap' ? 'selected' : '' %>>Nhập kho</option>
+                        <option value="xuat" <%= filters.type === 'xuat' ? 'selected' : '' %>>Xuất kho</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="product_id" class="form-label">Sản phẩm</label>
+                    <select class="form-select" id="product_id" name="product_id">
+                        <option value="">Tất cả sản phẩm</option>
+                        <% products.forEach(product => { %>
+                            <option value="<%= product.id %>" <%= filters.product_id == product.id ? 'selected' : '' %>>
+                                <%= product.ten_san_pham %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="date_from" class="form-label">Từ ngày</label>
+                    <input type="date" 
+                           class="form-control" 
+                           id="date_from" 
+                           name="date_from" 
+                           value="<%= filters.date_from %>">
+                </div>
+
+                <div class="col-md-2">
+                    <label for="date_to" class="form-label">Đến ngày</label>
+                    <input type="date" 
+                           class="form-control" 
+                           id="date_to" 
+                           name="date_to" 
+                           value="<%= filters.date_to %>">
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Transactions Quick View -->
+    <% if (recentTransactions && recentTransactions.length > 0) { %>
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-info">
+                    <i class="fas fa-clock me-2"></i>Giao dịch gần đây
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <% recentTransactions.forEach(item => { %>
+                        <div class="col-md-4 mb-3">
+                            <div class="border rounded p-3 h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-<%= item.loai === 'nhap' ? 'success' : 'warning' %>">
+                                        <i class="fas fa-<%= item.loai === 'nhap' ? 'plus' : 'minus' %> me-1"></i>
+                                        <%= item.loai === 'nhap' ? 'Nhập' : 'Xuất' %>
+                                    </span>
+                                    <small class="text-muted">
+                                        <%= new Date(item.ngay_thuc_hien).toLocaleDateString('vi-VN') %>
+                                    </small>
+                                </div>
+                                <div class="fw-bold text-truncate" title="<%= item.ten_san_pham %>">
+                                    <%= item.ten_san_pham %>
+                                </div>
+                                <div class="text-muted small">
+                                    Size: <%= item.ten_kich_thuoc %> | SL: <strong><%= item.so_luong %></strong>
+                                </div>
+                                <% if (item.ly_do) { %>
+                                    <div class="text-muted small text-truncate" title="<%= item.ly_do %>">
+                                        <%= item.ly_do %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+    <!-- History Table -->
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-list me-2"></i>Lịch sử giao dịch
+                    </h6>
+                </div>
+                <div class="col-auto">
+                    <span class="badge bg-info">
+                        Tổng: <%= pagination.totalRecords %> giao dịch
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0">#</th>
+                            <th class="border-0">
+                                <i class="fas fa-clock me-2"></i>Thời gian
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-exchange-alt me-2"></i>Loại
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-box me-2"></i>Sản phẩm
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-expand-arrows-alt me-2"></i>Kích thước
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-sort-numeric-up me-2"></i>Số lượng
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-comment me-2"></i>Lý do
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-warehouse me-2"></i>Tồn kho
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (historyData && historyData.length > 0) { %>
+                            <% historyData.forEach((item, index) => { %>
+                                <tr class="align-middle">
+                                    <td>
+                                        <span class="text-muted">
+                                            <%= ((pagination.currentPage - 1) * 20) + index + 1 %>
+                                        </span>
+                                    </td>
+                                    
+                                    <td>
+                                        <div>
+                                            <div class="fw-semibold">
+                                                <%= new Date(item.ngay_thuc_hien).toLocaleDateString('vi-VN') %>
+                                            </div>
+                                            <small class="text-muted">
+                                                <%= new Date(item.ngay_thuc_hien).toLocaleTimeString('vi-VN') %>
+                                            </small>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <span class="badge bg-<%= item.loai === 'nhap' ? 'success' : 'warning' %> px-3 py-2">
+                                            <i class="fas fa-<%= item.loai === 'nhap' ? 'plus' : 'minus' %> me-1"></i>
+                                            <%= item.loai === 'nhap' ? 'Nhập kho' : 'Xuất kho' %>
+                                        </span>
+                                    </td>
+                                    
+                                    <td>
+                                        <div>
+                                            <div class="fw-semibold text-truncate" style="max-width: 200px;" title="<%= item.ten_san_pham %>">
+                                                <%= item.ten_san_pham || 'N/A' %>
+                                            </div>
+                                            <% if (item.ten_danh_muc) { %>
+                                                <small class="text-muted"><%= item.ten_danh_muc %></small>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            <%= item.ten_kich_thuoc || 'N/A' %>
+                                        </span>
+                                    </td>
+                                    
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="fs-5 fw-bold text-<%= item.loai === 'nhap' ? 'success' : 'warning' %>">
+                                                <%= item.loai === 'nhap' ? '+' : '-' %><%= item.so_luong %>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <div class="text-truncate" style="max-width: 150px;" title="<%= item.ly_do || 'Không có' %>">
+                                            <%= item.ly_do || '<em class="text-muted">Không có</em>' %>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <div class="text-center">
+                                            <% if (item.ton_kho_hien_tai !== undefined && item.ton_kho_hien_tai !== null) { %>
+                                                <span class="badge bg-info fs-6">
+                                                    <%= item.ton_kho_hien_tai %>
+                                                </span>
+                                            <% } else { %>
+                                                <span class="text-muted">N/A</span>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-history fa-3x mb-3 d-block"></i>
+                                        <h5>Không có lịch sử giao dịch</h5>
+                                        <p>
+                                            <% if (Object.values(filters).some(filter => filter)) { %>
+                                                Không tìm thấy giao dịch nào phù hợp với bộ lọc
+                                            <% } else { %>
+                                                Chưa có giao dịch xuất nhập kho nào
+                                            <% } %>
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        <% if (pagination.totalPages > 1) { %>
+            <div class="card-footer">
+                <nav aria-label="History pagination">
+                    <ul class="pagination justify-content-center mb-0">
+                        <li class="page-item <%= !pagination.hasPrev ? 'disabled' : '' %>">
+                            <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&<%= new URLSearchParams(filters).toString() %>">
+                                <i class="fas fa-chevron-left"></i> Trước
+                            </a>
+                        </li>
+                        
+                        <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+                            <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+                                <a class="page-link" href="?page=<%= i %>&<%= new URLSearchParams(filters).toString() %>">
+                                    <%= i %>
+                                </a>
+                            </li>
+                        <% } %>
+                        
+                        <li class="page-item <%= !pagination.hasNext ? 'disabled' : '' %>">
+                            <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&<%= new URLSearchParams(filters).toString() %>">
+                                Sau <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        Hiển thị trang <%= pagination.currentPage %> / <%= pagination.totalPages %> 
+                        (Tổng <%= pagination.totalRecords %> giao dịch)
+                    </small>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+
+.border-left-danger {
+    border-left: 0.25rem solid #e74a3b !important;
+}
+
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+
+.border-left-secondary {
+    border-left: 0.25rem solid #858796 !important;
+}
+
+.text-xs {
+    font-size: 0.7rem;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+
+/* Transaction type styling */
+.badge {
+    font-size: 0.85em;
+}
+
+.table th {
+    font-weight: 600;
+    background-color: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.table td {
+    vertical-align: middle;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fc;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .btn-group {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn-group .btn {
+        margin-bottom: 2px;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .text-truncate {
+        max-width: 100px !important;
+    }
+}
+
+/* Loading and hover effects */
+.card {
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+.card:hover {
+    box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.pagination .page-link {
+    color: #4e73df;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #4e73df;
+    border-color: #4e73df;
+}
+</style>
+
+<script>
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Set default date range to last 30 days if no filter applied
+    const dateFrom = document.getElementById('date_from');
+    const dateTo = document.getElementById('date_to');
+    
+    if (!dateFrom.value && !dateTo.value) {
+        const today = new Date();
+        const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+        
+        // Uncomment these lines if you want to set default date range
+        // dateTo.value = today.toISOString().split('T')[0];
+        // dateFrom.value = thirtyDaysAgo.toISOString().split('T')[0];
+    }
+});
+
+// Export history function
+function exportHistory() {
+    const params = new URLSearchParams(window.location.search);
+    params.set('export', 'excel');
+    
+    // You can implement export functionality here
+    showAlert('Tính năng xuất Excel đang được phát triển', 'info');
+}
+
+// Show alert function
+function showAlert(message, type = 'info') {
+    const alertClass = type === 'success' ? 'alert-success' : 
+                      type === 'error' ? 'alert-danger' : 'alert-info';
+    
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;" role="alert">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', alertHtml);
+    
+    // Auto dismiss after 5 seconds
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            if (alert.textContent.includes(message)) {
+                alert.remove();
+            }
+        });
+    }, 5000);
+}
+
+// Auto-submit form when date changes
+document.getElementById('date_from').addEventListener('change', function() {
+    if (this.value && document.getElementById('date_to').value) {
+        document.querySelector('form').submit();
+    }
+});
+
+document.getElementById('date_to').addEventListener('change', function() {
+    if (this.value && document.getElementById('date_from').value) {
+        document.querySelector('form').submit();
+    }
+});
+</script>

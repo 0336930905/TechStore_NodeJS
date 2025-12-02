@@ -1,0 +1,276 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/categories"><i class="fas fa-folder-open"></i> Danh mục</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-edit text-primary me-2"></i>
+                Chỉnh sửa danh mục
+            </h2>
+            <p class="text-muted mb-0">
+                Cập nhật thông tin danh mục: <strong class="text-primary"><%= category.ten_danh_muc %></strong>
+            </p>
+        </div>
+        <a href="/admin/categories" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <!-- Category Info & Edit Form -->
+    <div class="row">
+        <!-- Category Info Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Thông tin danh mục
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="category-icon-large mb-3">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px;">
+                            <i class="fas fa-folder fa-2x"></i>
+                        </div>
+                    </div>
+                    <h5 class="mb-1"><%= category.ten_danh_muc %></h5>
+                    <p class="text-muted mb-3">ID: #<%= category.id %></p>
+                    
+                    <div class="row text-start">
+                        <div class="col-12 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Số sản phẩm:</small>
+                                <span class="badge bg-<%= category.product_count > 0 ? 'success' : 'secondary' %> rounded-pill">
+                                    <i class="fas fa-<%= category.product_count > 0 ? 'box' : 'inbox' %> me-1"></i>
+                                    <%= category.product_count || 0 %> sản phẩm
+                                </span>
+                            </div>
+                        </div>
+                        <% if (category.ngay_tao) { %>
+                        <div class="col-12 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Ngày tạo:</small>
+                                <span class="fw-bold">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    <%= new Date(category.ngay_tao).toLocaleDateString('vi-VN') %>
+                                </span>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-grid gap-2">
+                        <a href="/admin/products?category=<%= category.id %>" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>Xem sản phẩm (<%= category.product_count || 0 %>)
+                        </a>
+                        <% if (category.product_count == 0) { %>
+                            <button type="button" 
+                                    class="btn btn-outline-danger"
+                                    onclick="confirmDelete(<%= category.id %>, '<%= category.ten_danh_muc %>')">
+                                <i class="fas fa-trash me-2"></i>Xóa danh mục
+                            </button>
+                        <% } else { %>
+                            <button class="btn btn-outline-secondary" disabled>
+                                <i class="fas fa-lock me-2"></i>Không thể xóa (có sản phẩm)
+                            </button>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Cập nhật thông tin
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Warning if has products -->
+                    <% if (category.product_count > 0) { %>
+                    <div class="alert alert-warning border-0 mb-4" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                            <div>
+                                <h6 class="alert-heading mb-1">Lưu ý quan trọng!</h6>
+                                <p class="mb-0">
+                                    Danh mục này có <strong><%= category.product_count %> sản phẩm</strong>. 
+                                    Việc thay đổi tên có thể ảnh hưởng đến SEO và trải nghiệm khách hàng.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <form action="/admin/categories/edit/<%= category.id %>" method="POST" class="needs-validation" novalidate>
+                        <!-- Tên danh mục -->
+                        <div class="mb-4">
+                            <label for="ten_danh_muc" class="form-label fw-semibold">
+                                <i class="fas fa-folder text-muted me-2"></i>
+                                Tên danh mục <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">
+                                    <i class="fas fa-tag"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="ten_danh_muc" 
+                                       name="ten_danh_muc" 
+                                       value="<%= category.ten_danh_muc %>"
+                                       placeholder="Nhập tên danh mục"
+                                       maxlength="100"
+                                       required>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập tên danh mục
+                                </div>
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Tên danh mục tối đa 100 ký tự
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="mb-4">
+                            <div class="card bg-light border-0">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-eye me-2"></i>
+                                        Xem trước thay đổi
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="text-center p-3 border rounded bg-white">
+                                                <h6 class="text-muted mb-2">Hiện tại</h6>
+                                                <div class="d-flex align-items-center justify-content-center">
+                                                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                        <i class="fas fa-folder"></i>
+                                                    </div>
+                                                    <div class="text-start">
+                                                        <div class="fw-bold"><%= category.ten_danh_muc %></div>
+                                                        <small class="text-muted"><%= category.product_count || 0 %> sản phẩm</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center p-3 border rounded bg-white">
+                                                <h6 class="text-primary mb-2">Sau khi cập nhật</h6>
+                                                <div class="d-flex align-items-center justify-content-center">
+                                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                        <i class="fas fa-folder"></i>
+                                                    </div>
+                                                    <div class="text-start">
+                                                        <div class="fw-bold" id="preview-name"><%= category.ten_danh_muc %></div>
+                                                        <small class="text-muted"><%= category.product_count || 0 %> sản phẩm</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/admin/categories" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>Cập nhật danh mục
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Xác nhận xóa danh mục
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-folder-minus fa-4x text-danger mb-3"></i>
+                    <h5>Bạn có chắc chắn muốn xóa danh mục này?</h5>
+                    <p class="text-muted mb-0">
+                        Danh mục: <strong id="categoryName"></strong><br>
+                        <small class="text-warning">
+                            <i class="fas fa-warning me-1"></i>
+                            Hành động này không thể hoàn tác!
+                        </small>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Hủy
+                </button>
+                <a href="#" id="deleteLink" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>Xóa danh mục
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update preview
+function updatePreview() {
+    const name = document.getElementById('ten_danh_muc').value;
+    document.getElementById('preview-name').textContent = name || '<%= category.ten_danh_muc %>';
+}
+
+// Delete confirmation
+function confirmDelete(categoryId, categoryName) {
+    document.getElementById('categoryName').textContent = categoryName;
+    document.getElementById('deleteLink').href = `/admin/categories/delete/${categoryId}`;
+    
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    deleteModal.show();
+}
+
+// Form validation
+(function() {
+    'use strict';
+    
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            form.classList.add('was-validated');
+        }, false);
+    });
+    
+    // Real-time preview update
+    document.getElementById('ten_danh_muc').addEventListener('input', updatePreview);
+})();
+</script>

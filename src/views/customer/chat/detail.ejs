@@ -1,0 +1,403 @@
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">
+                <i class="fas fa-comment-dots"></i>
+                <%= chat.tieu_de %>
+            </h1>
+            <p class="page-subtitle">
+                Trạng thái: 
+                <span class="badge bg-<%= chat.trang_thai === 'mo' ? 'warning' : chat.trang_thai === 'dang_xu_ly' ? 'info' : 'success' %>">
+                    <%= chat.trang_thai === 'mo' ? 'Chờ phản hồi' : chat.trang_thai === 'dang_xu_ly' ? 'Đang xử lý' : 'Đã đóng' %>
+                </span>
+                <% if (chat.ten_nhan_vien) { %>
+                | Nhân viên hỗ trợ: <strong><%= chat.ten_nhan_vien %></strong>
+                <% } %>
+            </p>
+        </div>
+        <div>
+            <a href="/customer/chat" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Container -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>
+                    Cuộc trò chuyện
+                    <% if (chat.trang_thai !== 'da_dong') { %>
+                    <span class="badge bg-success ms-2">
+                        <i class="fas fa-circle"></i>
+                        Đang hoạt động
+                    </span>
+                    <% } %>
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                <!-- Messages Container -->
+                <div id="messagesContainer" class="p-3" style="height: 400px; overflow-y: auto;">
+                    <% if (messages && messages.length > 0) { %>
+                        <% messages.forEach(message => { %>
+                        <div class="message-item mb-3 <%= message.vai_tro_nguoi_gui === 'khach_hang' ? 'text-end' : 'text-start' %>" 
+                             data-message-id="<%= message.id %>">
+                            <div class="message-bubble d-inline-block p-3 rounded-3 <%= message.vai_tro_nguoi_gui === 'khach_hang' ? 'bg-primary text-white' : 'bg-light' %>" 
+                                 style="max-width: 70%;">
+                                <div class="message-content">
+                                    <%= message.noi_dung %>
+                                </div>
+                                <div class="message-meta mt-1">
+                                    <small class="<%= message.vai_tro_nguoi_gui === 'khach_hang' ? 'text-white-50' : 'text-muted' %>">
+                                        <i class="fas fa-user me-1"></i>
+                                        <%= message.ten_nguoi_gui %>
+                                        •
+                                        <i class="fas fa-clock me-1"></i>
+                                        <%= new Date(message.ngay_gui).toLocaleString('vi-VN') %>
+                                        <% if (message.da_doc) { %>
+                                        <i class="fas fa-check-double ms-1" title="Đã đọc"></i>
+                                        <% } %>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-comment fa-2x mb-3"></i>
+                            <p>Chưa có tin nhắn nào trong cuộc trò chuyện này</p>
+                        </div>
+                    <% } %>
+                    
+                    <!-- Typing indicator -->
+                    <div id="typingIndicator" class="message-item text-start" style="display: none;">
+                        <div class="message-bubble d-inline-block p-3 rounded-3 bg-light">
+                            <div class="typing-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Message Input -->
+                <% if (chat.trang_thai !== 'da_dong') { %>
+                <div class="border-top p-3">
+                    <form id="messageForm" class="d-flex gap-2">
+                        <input type="text" class="form-control" id="messageInput" 
+                               placeholder="Nhập tin nhắn..." required>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    <small class="text-muted mt-1">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Nhân viên sẽ phản hồi trong vòng 2-4 giờ làm việc
+                    </small>
+                </div>
+                <% } else { %>
+                <div class="border-top p-3 text-center text-muted">
+                    <i class="fas fa-lock me-1"></i>
+                    Cuộc trò chuyện đã được đóng
+                    <div class="mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="requestReopen()">
+                            <i class="fas fa-redo me-1"></i>
+                            Yêu cầu mở lại
+                        </button>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Info -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Thông tin cuộc trò chuyện
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <strong>Ngày tạo:</strong><br>
+                        <small class="text-muted">
+                            <%= new Date(chat.ngay_tao).toLocaleString('vi-VN') %>
+                        </small>
+                    </div>
+                    <div class="col-6">
+                        <strong>Cập nhật cuối:</strong><br>
+                        <small class="text-muted">
+                            <%= new Date(chat.ngay_cap_nhat).toLocaleString('vi-VN') %>
+                        </small>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <strong>Tổng tin nhắn:</strong><br>
+                        <span class="badge bg-primary"><%= messages ? messages.length : 0 %></span>
+                    </div>
+                    <div class="col-6">
+                        <strong>ID cuộc trò chuyện:</strong><br>
+                        <code>#<%= chat.id %></code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-headset me-2"></i>
+                    Hỗ trợ thêm
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <a href="tel:1900xxxx" class="btn btn-outline-success btn-sm w-100">
+                        <i class="fas fa-phone me-1"></i>
+                        Gọi hotline: 1900-xxxx
+                    </a>
+                </div>
+                <div class="mb-3">
+                    <a href="mailto:support@fashionstore.com" class="btn btn-outline-info btn-sm w-100">
+                        <i class="fas fa-envelope me-1"></i>
+                        Email: support@fashionstore.com
+                    </a>
+                </div>
+                <div>
+                    <a href="/customer/chat" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-plus me-1"></i>
+                        Tạo tin nhắn khác
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const messagesContainer = document.getElementById('messagesContainer');
+    const messageForm = document.getElementById('messageForm');
+    const messageInput = document.getElementById('messageInput');
+    const chatId = <%= chat.id %>;
+    let lastMessageId = <%= messages.length > 0 ? messages[messages.length - 1].id : 0 %>;
+    
+    // Scroll to bottom
+    function scrollToBottom() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    // Initial scroll
+    scrollToBottom();
+    
+    // Send message
+    if (messageForm) {
+        messageForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const message = messageInput.value.trim();
+            if (!message) return;
+            
+            // Show loading
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            submitBtn.disabled = true;
+            
+            fetch(`/customer/chat/${chatId}/send`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ noi_dung: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    messageInput.value = '';
+                    // Refresh messages
+                    loadNewMessages();
+                } else {
+                    showNotification(data.message || 'Có lỗi xảy ra', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Có lỗi xảy ra khi gửi tin nhắn', 'error');
+            })
+            .finally(() => {
+                submitBtn.innerHTML = originalHTML;
+                submitBtn.disabled = false;
+            });
+        });
+    }
+    
+    // Load new messages
+    function loadNewMessages() {
+        fetch(`/customer/chat/${chatId}/messages?lastMessageId=${lastMessageId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.messages.length > 0) {
+                data.messages.forEach(message => {
+                    addMessageToUI(message);
+                    lastMessageId = Math.max(lastMessageId, message.id);
+                });
+                scrollToBottom();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading new messages:', error);
+        });
+    }
+    
+    // Add message to UI
+    function addMessageToUI(message) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message-item mb-3 ${message.vai_tro_nguoi_gui === 'khach_hang' ? 'text-end' : 'text-start'}`;
+        messageDiv.setAttribute('data-message-id', message.id);
+        
+        messageDiv.innerHTML = `
+            <div class="message-bubble d-inline-block p-3 rounded-3 ${message.vai_tro_nguoi_gui === 'khach_hang' ? 'bg-primary text-white' : 'bg-light'}" 
+                 style="max-width: 70%;">
+                <div class="message-content">${message.noi_dung}</div>
+                <div class="message-meta mt-1">
+                    <small class="${message.vai_tro_nguoi_gui === 'khach_hang' ? 'text-white-50' : 'text-muted'}">
+                        <i class="fas fa-user me-1"></i>
+                        ${message.ten_nguoi_gui}
+                        •
+                        <i class="fas fa-clock me-1"></i>
+                        ${new Date(message.ngay_gui).toLocaleString('vi-VN')}
+                    </small>
+                </div>
+            </div>
+        `;
+        
+        // Insert before typing indicator
+        const typingIndicator = document.getElementById('typingIndicator');
+        messagesContainer.insertBefore(messageDiv, typingIndicator);
+    }
+    
+    // Poll for new messages every 3 seconds
+    setInterval(loadNewMessages, 3000);
+    
+    // Auto-focus message input
+    if (messageInput) {
+        messageInput.focus();
+        
+        // Enter to send
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                messageForm.dispatchEvent(new Event('submit'));
+            }
+        });
+    }
+});
+
+// Request reopen chat
+function requestReopen() {
+    if (confirm('Bạn có muốn yêu cầu mở lại cuộc trò chuyện này không?')) {
+        fetch(`/customer/chat/<%= chat.id %>/reopen`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Đã gửi yêu cầu mở lại cuộc trò chuyện', 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showNotification(data.message || 'Có lỗi xảy ra', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Có lỗi xảy ra', 'error');
+        });
+    }
+}
+
+function showNotification(message, type = 'info') {
+    if (window.showNotification) {
+        window.showNotification(message, type);
+    } else {
+        alert(message);
+    }
+}
+</script>
+
+<style>
+.message-bubble {
+    word-wrap: break-word;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+#messagesContainer {
+    background: #f8f9fa;
+}
+
+.message-item:last-child {
+    margin-bottom: 0 !important;
+}
+
+/* Typing indicator animation */
+.typing-dots {
+    display: flex;
+    gap: 3px;
+}
+
+.typing-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6c757d;
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.5;
+    }
+    30% {
+        transform: translateY(-10px);
+        opacity: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .message-bubble {
+        max-width: 85% !important;
+    }
+    
+    .page-title {
+        font-size: 1.5rem;
+    }
+}
+</style>

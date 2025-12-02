@@ -1,0 +1,428 @@
+<!-- admin/product-images/upload.ejs -->
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/product-images"><i class="fas fa-images"></i> Hình ảnh SP</a></li>
+            <li class="breadcrumb-item"><a href="/admin/product-images/product/<%= product.id %>"><i class="fas fa-box"></i> <%= product.ten_san_pham %></a></li>
+            <li class="breadcrumb-item active" aria-current="page">Upload</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-upload text-success me-2"></i>
+                Upload hình ảnh
+            </h2>
+            <p class="text-muted mb-0">Thêm hình ảnh cho sản phẩm: <strong class="text-primary"><%= product.ten_san_pham %></strong></p>
+        </div>
+        <a href="/admin/product-images/product/<%= product.id %>" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <!-- Product Info Card -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-box me-2"></i>
+                Thông tin sản phẩm
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h5 class="mb-2"><%= product.ten_san_pham %></h5>
+                    <div class="d-flex flex-wrap gap-3">
+                        <span class="badge bg-primary fs-6">
+                            <i class="fas fa-tag me-1"></i>
+                            <%= product.ten_danh_muc || 'Chưa phân loại' %>
+                        </span>
+                        <span class="text-success fw-bold fs-6">
+                            <i class="fas fa-money-bill-wave me-1"></i>
+                            <%= parseInt(product.gia || 0).toLocaleString('vi-VN') %><span class="text-muted"> VND</span>
+                        </span>
+                        <span class="text-info">
+                            <i class="fas fa-hashtag me-1"></i>
+                            ID: <%= product.id %>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="/admin/products/edit/<%= product.id %>" class="btn btn-outline-primary">
+                        <i class="fas fa-edit me-2"></i>Sửa sản phẩm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-cloud-upload-alt me-2"></i>
+                Upload hình ảnh mới
+            </h5>
+        </div>
+        <div class="card-body">
+            <form action="/admin/product-images/product/<%= product.id %>/upload" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <!-- File Upload Area -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-images me-2"></i>
+                        Chọn hình ảnh <span class="text-danger">*</span>
+                    </label>
+                    <div class="dropzone" id="file-dropzone">
+                        <div class="dz-message text-center">
+                            <div class="mb-3">
+                                <i class="fas fa-cloud-upload-alt display-4 text-primary"></i>
+                            </div>
+                            <h5 class="text-primary">Kéo thả file vào đây hoặc nhấn để chọn</h5>
+                            <p class="text-muted mb-0">
+                                <strong>Hỗ trợ:</strong> JPG, PNG, WebP, GIF<br>
+                                <strong>Kích thước tối đa:</strong> 5MB mỗi file<br>
+                                <strong>Số lượng:</strong> Tối đa 10 file cùng lúc
+                            </p>
+                        </div>
+                    </div>
+                    <input type="file" name="images" multiple accept="image/*" class="d-none" id="fileInput">
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <label for="mo_ta" class="form-label fw-semibold">
+                        <i class="fas fa-comment-alt me-2"></i>
+                        Mô tả chung (tùy chọn)
+                    </label>
+                    <textarea class="form-control" 
+                              id="mo_ta" 
+                              name="mo_ta" 
+                              rows="3" 
+                              placeholder="Nhập mô tả chung cho tất cả hình ảnh được upload..."></textarea>
+                    <div class="form-text">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Mô tả này sẽ được áp dụng cho tất cả hình ảnh được upload. Bạn có thể chỉnh sửa riêng lẻ sau khi upload.
+                    </div>
+                </div>
+
+                <!-- Preview Area -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-eye me-2"></i>
+                        Xem trước hình ảnh đã chọn:
+                    </h6>
+                    <div id="preview-container" class="row">
+                        <div class="col-12 text-center text-muted py-4" id="no-files-message">
+                            <i class="fas fa-images fa-3x mb-3 opacity-50"></i>
+                            <p>Chưa có hình ảnh nào được chọn</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/admin/product-images/product/<%= product.id %>" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-times me-2"></i>Hủy
+                    </a>
+                    <button type="submit" class="btn btn-success btn-lg" id="submitBtn" disabled>
+                        <i class="fas fa-upload me-2"></i>Upload hình ảnh
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Guidelines Card -->
+    <div class="card shadow">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-lightbulb me-2"></i>
+                Hướng dẫn upload hình ảnh
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Nên làm:
+                    </h6>
+                    <ul class="text-muted">
+                        <li>Sử dụng hình ảnh chất lượng cao, rõ nét (tối thiểu 800x800px)</li>
+                        <li>Tỷ lệ khung hình nhất quán (khuyến nghị 1:1 hoặc 4:3)</li>
+                        <li>Nền trắng hoặc trong suốt cho sản phẩm</li>
+                        <li>Chụp nhiều góc độ khác nhau (trước, sau, cạnh, chi tiết)</li>
+                        <li>Nén file để tối ưu tốc độ tải trang</li>
+                        <li>Đặt tên file có ý nghĩa</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-danger">
+                        <i class="fas fa-times-circle me-2"></i>
+                        Tránh:
+                    </h6>
+                    <ul class="text-muted">
+                        <li>Hình ảnh mờ, thiếu sáng hoặc quá tối</li>
+                        <li>Watermark, text đè lên sản phẩm</li>
+                        <li>File quá lớn (>5MB) gây chậm website</li>
+                        <li>Định dạng không hỗ trợ (.bmp, .tiff)</li>
+                        <li>Hình ảnh vi phạm bản quyền</li>
+                        <li>Background phức tạp, gây xao nhãng</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="alert alert-info border-0 mt-3">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-star fa-2x me-3 text-warning"></i>
+                    <div>
+                        <h6 class="alert-heading mb-1">Mẹo quan trọng:</h6>
+                        <p class="mb-0">
+                            Hình ảnh đầu tiên sẽ tự động được đặt làm <strong>hình chính</strong> nếu sản phẩm chưa có hình chính. 
+                            Hình chính sẽ được hiển thị trong danh sách sản phẩm và kết quả tìm kiếm.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.dropzone {
+    border: 3px dashed #e9ecef;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 200px;
+    background: #f8f9fa;
+}
+
+.dropzone:hover, .dropzone.dragover {
+    border-color: #28a745;
+    background-color: #f0fff4;
+    transform: translateY(-2px);
+}
+
+.dropzone.dragover {
+    border-color: #20c997;
+    background-color: #e8f5e8;
+}
+
+.preview-item {
+    position: relative;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.preview-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+}
+
+.preview-item img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px 12px 0 0;
+}
+
+.preview-item .remove-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #dc3545;
+    color: white;
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.preview-item .remove-btn:hover {
+    background: #c82333;
+    transform: scale(1.1);
+}
+
+.preview-item .file-info {
+    padding: 12px;
+    background: white;
+    border-radius: 0 0 12px 12px;
+    border-top: 1px solid #e9ecef;
+}
+
+.preview-item .file-name {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 4px;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.preview-item .file-size {
+    font-size: 12px;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+@media (max-width: 768px) {
+    .dropzone {
+        padding: 30px 15px;
+        min-height: 150px;
+    }
+    
+    .preview-item img {
+        height: 150px;
+    }
+}
+</style>
+
+<script>
+let selectedFiles = [];
+
+// DOM Elements
+const dropzone = document.getElementById('file-dropzone');
+const fileInput = document.getElementById('fileInput');
+const previewContainer = document.getElementById('preview-container');
+const submitBtn = document.getElementById('submitBtn');
+const noFilesMessage = document.getElementById('no-files-message');
+
+// Event Listeners
+dropzone.addEventListener('click', () => fileInput.click());
+
+dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+});
+
+dropzone.addEventListener('dragleave', () => {
+    dropzone.classList.remove('dragover');
+});
+
+dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+});
+
+fileInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+});
+
+// File handling
+function handleFiles(files) {
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    const maxFiles = 10;
+    
+    // Check total files limit
+    if (selectedFiles.length + files.length > maxFiles) {
+        alert(`❌ Chỉ có thể upload tối đa ${maxFiles} file cùng lúc!\n\nHiện tại: ${selectedFiles.length} file\nThêm mới: ${files.length} file`);
+        return;
+    }
+    
+    Array.from(files).forEach(file => {
+        // Validate file type
+        if (!validTypes.includes(file.type)) {
+            alert(`❌ File "${file.name}" không đúng định dạng!\n\nChỉ hỗ trợ: JPG, PNG, WebP, GIF`);
+            return;
+        }
+        
+        // Validate file size
+        if (file.size > maxSize) {
+            alert(`❌ File "${file.name}" quá lớn. Kích thước tối đa là 5MB`);
+            return;
+        }
+        
+        // Check duplicate
+        if (selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+            alert(`❌ File "${file.name}" đã được chọn`);
+            return;
+        }
+        
+        selectedFiles.push(file);
+        addPreview(file);
+    });
+    
+    updateSubmitButton();
+    updateFileInput();
+}
+
+function addPreview(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const previewHtml = `
+            <div class="col-lg-3 col-md-4 col-sm-6 preview-item" data-filename="${file.name}">
+                <div class="position-relative">
+                    <img src="${e.target.result}" alt="${file.name}">
+                    <button type="button" class="remove-btn" onclick="removeFile('${file.name}')">
+                        <i class="ri-close-line"></i>
+                    </button>
+                    <div class="file-info">
+                        <div class="fw-medium">${file.name}</div>
+                        <div>${(file.size / 1024).toFixed(1)} KB</div>
+                    </div>
+                </div>
+            </div>
+        `;
+        previewContainer.insertAdjacentHTML('beforeend', previewHtml);
+        noFilesMessage.classList.add('d-none');
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeFile(filename) {
+    selectedFiles = selectedFiles.filter(file => file.name !== filename);
+    document.querySelector(`[data-filename="${filename}"]`).remove();
+    
+    // Show message if no files are left
+    if (selectedFiles.length === 0) {
+        noFilesMessage.classList.remove('d-none');
+    }
+    
+    updateSubmitButton();
+    updateFileInput();
+}
+
+function updateSubmitButton() {
+    submitBtn.disabled = selectedFiles.length === 0;
+}
+
+function updateFileInput() {
+    // Create new FileList with selected files
+    const dt = new DataTransfer();
+    selectedFiles.forEach(file => dt.items.add(file));
+    fileInput.files = dt.files;
+}
+
+// Form submit handling
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    if (selectedFiles.length === 0) {
+        e.preventDefault();
+        alert('Vui lòng chọn ít nhất một hình ảnh');
+        return;
+    }
+    
+    submitBtn.innerHTML = '<i class="ri-loader-4-line me-1 spinner-border spinner-border-sm"></i> Đang upload...';
+    submitBtn.disabled = true;
+});
+</script>

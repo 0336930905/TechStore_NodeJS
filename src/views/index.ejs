@@ -1,0 +1,376 @@
+<!-- Hero Section -->
+<section class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6">
+                <div class="pe-lg-4">
+                    <h1 class="display-4 fw-bold mb-3">
+                        Chào mừng đến với 
+                        <span class="text-warning">Fashion Store</span>
+                    </h1>
+                    <p class="lead mb-4">
+                        Khám phá bộ sưu tập thời trang mới nhất với phong cách hiện đại và chất lượng cao. 
+                        Hàng nghìn sản phẩm đang chờ bạn!
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="/products" class="btn btn-light btn-lg px-4">
+                            <i class="fas fa-shopping-bag me-2"></i>
+                            Xem sản phẩm
+                        </a>
+                        <% if (!user) { %>
+                            <a href="/auth/register" class="btn btn-outline-light btn-lg px-4">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Đăng ký ngay
+                            </a>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <div class="bg-white bg-opacity-10 rounded-4 p-4">
+                        <i class="fas fa-tshirt" style="font-size: 8rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="h1 fw-bold text-primary mb-3">Tại sao chọn Fashion Store?</h2>
+                <p class="text-muted mb-0">Những lý do khiến hàng nghìn khách hàng tin tưởng chọn chúng tôi</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 text-center">
+                    <div class="card-body p-4">
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-gem text-primary" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Sản phẩm chất lượng</h4>
+                        <p class="text-muted mb-0">
+                            Tất cả sản phẩm đều được tuyển chọn kỹ lưỡng từ những thương hiệu uy tín, đảm bảo chất lượng tốt nhất.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 text-center">
+                    <div class="card-body p-4">
+                        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-shipping-fast text-success" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Giao hàng nhanh chóng</h4>
+                        <p class="text-muted mb-0">
+                            Dịch vụ giao hàng toàn quốc với thời gian nhanh chóng, đảm bảo sản phẩm đến tay bạn sớm nhất.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 text-center">
+                    <div class="card-body p-4">
+                        <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-undo text-warning" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Đổi trả dễ dàng</h4>
+                        <p class="text-muted mb-0">
+                            Chính sách đổi trả linh hoạt trong 30 ngày, giúp bạn an tâm khi mua sắm.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 text-center">
+                    <div class="card-body p-4">
+                        <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-gift text-danger" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Ưu đãi hấp dẫn</h4>
+                        <p class="text-muted mb-0">
+                            Thường xuyên có các chương trình khuyến mãi, giảm giá đặc biệt cho khách hàng thân thiết.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 text-center">
+                    <div class="card-body p-4">
+                        <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-headset text-info" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Hỗ trợ 24/7</h4>
+                        <p class="text-muted mb-0">
+                            Đội ngũ chăm sóc khách hàng chuyên nghiệp, sẵn sàng hỗ trợ bạn mọi lúc mọi nơi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 text-center">
+                    <div class="card-body p-4">
+                        <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-star text-secondary" style="font-size: 1.8rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Đánh giá tích cực</h4>
+                        <p class="text-muted mb-0">
+                            Hàng nghìn khách hàng hài lòng với dịch vụ và sản phẩm, tạo nên uy tín vững chắc.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-12 mb-4">
+                <h2 class="h1 fw-bold mb-3">Thành tích của chúng tôi</h2>
+                <p class="mb-0 opacity-75">Những con số ấn tượng sau nhiều năm phát triển</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-sm-6">
+                <div class="text-center">
+                    <div class="bg-white bg-opacity-10 rounded-4 p-4 mb-3">
+                        <i class="fas fa-box-open" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                    </div>
+                    <h3 class="display-4 fw-bold mb-2">1000+</h3>
+                    <p class="mb-0 opacity-75">Sản phẩm</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-sm-6">
+                <div class="text-center">
+                    <div class="bg-white bg-opacity-10 rounded-4 p-4 mb-3">
+                        <i class="fas fa-users" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                    </div>
+                    <h3 class="display-4 fw-bold mb-2">5000+</h3>
+                    <p class="mb-0 opacity-75">Khách hàng hài lòng</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-sm-6">
+                <div class="text-center">
+                    <div class="bg-white bg-opacity-10 rounded-4 p-4 mb-3">
+                        <i class="fas fa-tags" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                    </div>
+                    <h3 class="display-4 fw-bold mb-2">50+</h3>
+                    <p class="mb-0 opacity-75">Thương hiệu</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-sm-6">
+                <div class="text-center">
+                    <div class="bg-white bg-opacity-10 rounded-4 p-4 mb-3">
+                        <i class="fas fa-thumbs-up" style="font-size: 2.5rem; opacity: 0.8;"></i>
+                    </div>
+                    <h3 class="display-4 fw-bold mb-2">99%</h3>
+                    <p class="mb-0 opacity-75">Đánh giá tích cực</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="h1 fw-bold text-primary mb-3">Danh mục sản phẩm</h2>
+                <p class="text-muted mb-0">Khám phá các dòng sản phẩm thời trang hot trend</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-tshirt text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Áo thun</h4>
+                        <p class="text-muted mb-3">
+                            Bộ sưu tập áo thun với nhiều kiểu dáng, màu sắc phong phú, phù hợp cho mọi lứa tuổi.
+                        </p>
+                        <a href="/products?category=ao-thun" class="btn btn-primary">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Xem ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-user-tie text-success" style="font-size: 2rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Áo sơ mi</h4>
+                        <p class="text-muted mb-3">
+                            Áo sơ mi thanh lịch cho công sở và dạo phố, chất liệu cao cấp, form dáng chuẩn.
+                        </p>
+                        <a href="/products?category=ao-so-mi" class="btn btn-success">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Xem ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-running text-warning" style="font-size: 2rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Quần jeans</h4>
+                        <p class="text-muted mb-3">
+                            Quần jeans thời trang với nhiều kiểu dáng từ slim fit đến wide leg, phù hợp mọi vóc dáng.
+                        </p>
+                        <a href="/products?category=quan-jeans" class="btn btn-warning">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Xem ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-swimmer text-info" style="font-size: 2rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Quần short</h4>
+                        <p class="text-muted mb-3">
+                            Quần short thoải mái cho mùa hè, chất liệu thoáng mát, thiết kế trẻ trung.
+                        </p>
+                        <a href="/products?category=quan-short" class="btn btn-info">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Xem ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-snowflake text-secondary" style="font-size: 2rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Áo khoác</h4>
+                        <p class="text-muted mb-3">
+                            Áo khoác thời trang cho mọi mùa, từ hoodie casual đến blazer sang trọng.
+                        </p>
+                        <a href="/products?category=ao-khoac" class="btn btn-secondary">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Xem ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden">
+                    <div class="card-body text-center p-4">
+                        <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-female text-danger" style="font-size: 2rem;"></i>
+                        </div>
+                        <h4 class="h5 fw-bold mb-3">Váy & Đầm</h4>
+                        <p class="text-muted mb-3">
+                            Bộ sưu tập váy đầm nữ tính, từ style công sở đến dự tiệc, tôn lên vẻ đẹp phái đẹp.
+                        </p>
+                        <a href="/products?category=vay-dam" class="btn btn-danger">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Xem ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-gradient-primary text-white">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <h2 class="display-5 fw-bold mb-3">Sẵn sàng mua sắm?</h2>
+                <p class="lead mb-4">
+                    Khám phá hàng nghìn sản phẩm thời trang hot trend với giá cả hấp dẫn. 
+                    Đăng ký ngay để nhận ưu đãi đặc biệt!
+                </p>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <a href="/products" class="btn btn-light btn-lg px-4">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        Mua sắm ngay
+                    </a>
+                    <% if (!user) { %>
+                        <a href="/auth/register" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Tạo tài khoản
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.min-vh-75 {
+    min-height: 75vh;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2.5rem;
+    }
+    
+    .lead {
+        font-size: 1.125rem;
+    }
+    
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+    }
+    
+    .h1, .h2, .h3, .h4, .h5, .h6 {
+        margin-bottom: 1rem;
+    }
+}
+</style>

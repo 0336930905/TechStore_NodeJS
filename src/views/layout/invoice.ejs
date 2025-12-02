@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+        }
+
+        .invoice-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+        }
+
+        .no-print {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .print-btn {
+            background: #74b9ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 0 10px;
+        }
+
+        .print-btn:hover {
+            background: #0984e3;
+        }
+
+        .print-btn.secondary {
+            background: #636e72;
+        }
+
+        .print-btn.secondary:hover {
+            background: #2d3436;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            .invoice-container {
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            body {
+                background: white !important;
+            }
+
+            .page-break {
+                page-break-before: always;
+            }
+        }
+
+        @page {
+            margin: 1cm;
+            size: A4;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="no-print">
+            <button class="print-btn" onclick="window.print()">
+                <i class="fas fa-print"></i> In hóa đơn
+            </button>
+            <button class="print-btn secondary" onclick="window.close()">
+                <i class="fas fa-times"></i> Đóng
+            </button>
+        </div>
+
+        <%- body %>
+    </div>
+
+    <script>
+        // Auto focus for print
+        window.onload = function() {
+            // You can auto-print here if needed
+            // window.print();
+        };
+    </script>
+</body>
+</html>

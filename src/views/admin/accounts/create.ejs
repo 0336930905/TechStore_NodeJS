@@ -1,0 +1,282 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/accounts"><i class="fas fa-users"></i> Tài khoản</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Tạo mới</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-user-plus text-primary me-2"></i>
+                Tạo tài khoản mới
+            </h2>
+            <p class="text-muted mb-0">Thêm tài khoản người dùng mới vào hệ thống</p>
+        </div>
+        <a href="/admin/accounts" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Thông tin tài khoản
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form action="/admin/accounts/create" method="POST" class="needs-validation" novalidate>
+                        <!-- Họ tên -->
+                        <div class="mb-3">
+                            <label for="ho_ten" class="form-label fw-semibold">
+                                <i class="fas fa-user text-muted me-2"></i>
+                                Họ và tên <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="ho_ten" 
+                                   name="ho_ten" 
+                                   placeholder="Nhập họ và tên đầy đủ"
+                                   required>
+                            <div class="invalid-feedback">
+                                Vui lòng nhập họ và tên
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold">
+                                <i class="fas fa-envelope text-muted me-2"></i>
+                                Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" 
+                                   class="form-control form-control-lg" 
+                                   id="email" 
+                                   name="email" 
+                                   placeholder="example@email.com"
+                                   required>
+                            <div class="invalid-feedback">
+                                Vui lòng nhập email hợp lệ
+                            </div>
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="mb-3">
+                            <label for="so_dien_thoai" class="form-label fw-semibold">
+                                <i class="fas fa-phone text-muted me-2"></i>
+                                Số điện thoại
+                            </label>
+                            <input type="tel" 
+                                   class="form-control form-control-lg" 
+                                   id="so_dien_thoai" 
+                                   name="so_dien_thoai" 
+                                   placeholder="0123456789"
+                                   pattern="[0-9]{10,11}">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Số điện thoại gồm 10-11 chữ số
+                            </div>
+                            <div class="invalid-feedback">
+                                Số điện thoại không hợp lệ (10-11 chữ số)
+                            </div>
+                        </div>
+
+                        <!-- Mật khẩu -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="mat_khau" class="form-label fw-semibold">
+                                    <i class="fas fa-lock text-muted me-2"></i>
+                                    Mật khẩu <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           class="form-control form-control-lg" 
+                                           id="mat_khau" 
+                                           name="mat_khau" 
+                                           placeholder="••••••••"
+                                           minlength="6"
+                                           required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('mat_khau')">
+                                        <i class="fas fa-eye" id="mat_khau_icon"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Tối thiểu 6 ký tự
+                                </div>
+                                <div class="invalid-feedback">
+                                    Mật khẩu phải có ít nhất 6 ký tự
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="xac_nhan_mat_khau" class="form-label fw-semibold">
+                                    <i class="fas fa-lock text-muted me-2"></i>
+                                    Xác nhận mật khẩu <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           class="form-control form-control-lg" 
+                                           id="xac_nhan_mat_khau" 
+                                           name="xac_nhan_mat_khau" 
+                                           placeholder="••••••••"
+                                           required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('xac_nhan_mat_khau')">
+                                        <i class="fas fa-eye" id="xac_nhan_mat_khau_icon"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback">
+                                    Mật khẩu xác nhận không khớp
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vai trò -->
+                        <div class="mb-4">
+                            <label for="vai_tro" class="form-label fw-semibold">
+                                <i class="fas fa-user-tag text-muted me-2"></i>
+                                Vai trò <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select form-select-lg" id="vai_tro" name="vai_tro" required>
+                                <option value="">-- Chọn vai trò --</option>
+                                <option value="khach_hang">
+                                    <i class="fas fa-user"></i> Khách hàng
+                                </option>
+                                <option value="nhan_vien">
+                                    <i class="fas fa-user-tie"></i> Nhân viên
+                                </option>
+                                <option value="quan_tri">
+                                    <i class="fas fa-user-shield"></i> Quản trị viên
+                                </option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Vui lòng chọn vai trò cho tài khoản
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/admin/accounts" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save me-2"></i>Tạo tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Toggle password visibility
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = document.getElementById(fieldId + '_icon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Form validation
+(function() {
+    'use strict';
+    
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            // Check password match
+            const password = document.getElementById('mat_khau').value;
+            const confirmPassword = document.getElementById('xac_nhan_mat_khau').value;
+            const confirmField = document.getElementById('xac_nhan_mat_khau');
+            
+            if (password !== confirmPassword) {
+                confirmField.setCustomValidity('Mật khẩu xác nhận không khớp');
+                event.preventDefault();
+                event.stopPropagation();
+            } else {
+                confirmField.setCustomValidity('');
+            }
+            
+            form.classList.add('was-validated');
+        }, false);
+    });
+    
+    // Real-time password match validation
+    document.getElementById('xac_nhan_mat_khau').addEventListener('input', function() {
+        const password = document.getElementById('mat_khau').value;
+        const confirmPassword = this.value;
+        
+        if (password !== confirmPassword) {
+            this.setCustomValidity('Mật khẩu xác nhận không khớp');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+})();
+</script>
+
+<style>
+    .form-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        outline: none;
+    }
+    
+    .required {
+        color: #ff5252;
+    }
+    
+    .form-actions {
+        margin-top: 30px;
+    }
+</style>

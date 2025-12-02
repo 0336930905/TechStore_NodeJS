@@ -1,0 +1,1059 @@
+<!-- Product Detail Header -->
+<section class="hero" style="padding: 40px 0;">
+    <div class="container">
+        <nav style="margin-bottom: 20px;">
+            <a href="/" style="color: #667eea; text-decoration: none;">Trang chủ</a>
+            <span style="margin: 0 10px; color: #999;">›</span>
+            <a href="/products" style="color: #667eea; text-decoration: none;">Sản phẩm</a>
+            <span style="margin: 0 10px; color: #999;">›</span>
+            <span style="color: #333;"><%= product.ten_san_pham %></span>
+        </nav>
+    </div>
+</section>
+
+<!-- Product Detail Content -->
+<section class="features">
+    <div class="container py-4">
+        <!-- Debug info - Remove in production -->
+        <% if (typeof product.sizes !== 'undefined') { %>
+            <div class="alert alert-info">
+                Debug: Found <%= product.sizes.length %> sizes
+                <% if (product.sizes.length > 0) { %>
+                    <br>First size: <%= JSON.stringify(product.sizes[0]) %>
+                <% } %>
+            </div>
+        <% } else { %>
+            <div class="alert alert-warning">
+                Debug: No sizes data found
+            </div>
+        <% } %>
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/" class="text-decoration-none">Trang chủ</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/products" class="text-decoration-none">Sản phẩm</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <%= product.ten_san_pham %>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Product Detail Content -->
+        <div class="row g-4 mb-4">
+            <!-- Product Images -->
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <% if (product.hinhSanPham && product.hinhSanPham.length > 0) { %>
+                        <!-- Main image -->
+                        <div id="main-image" class="position-relative overflow-hidden rounded-3 mb-3" style="height: 400px;">
+                            <img src="<%= product.hinhSanPham[0].duong_dan_hinh %>" 
+                                 alt="<%= product.ten_san_pham %>" 
+                                 class="img-fluid w-100 h-100" 
+                                 style="object-fit: cover;">
+                            
+                            <% if (product.gia_khuyen_mai) { %>
+                                <span class="badge bg-danger position-absolute top-0 end-0 m-3 fs-6">
+                                    SALE <%= Math.round((1 - product.gia_khuyen_mai / product.gia) * 100) %>%
+                                </span>
+                            <% } %>
+                        </div>
+                        
+                        <!-- Thumbnail images -->
+                        <div class="d-flex gap-2 overflow-auto">
+                            <% product.hinhSanPham.forEach((hinh, index) => { %>
+                                <div onclick="changeMainImage('<%= hinh.duong_dan_hinh %>', this)" 
+                                     class="thumbnail-image flex-shrink-0 cursor-pointer rounded-2 overflow-hidden <%= index === 0 ? 'active' : '' %>" 
+                                     style="width: 70px; height: 70px; border: 2px solid;">
+                                    <img src="<%= hinh.duong_dan_hinh %>" 
+                                         alt="<%= product.ten_san_pham %>" 
+                                         class="img-fluid w-100 h-100" 
+                                         style="object-fit: cover;">
+                                </div>
+                            <% }) %>
+                        </div>
+                    <% } else { %>
+                        <!-- Fallback image -->
+                        <div class="bg-light rounded-3 d-flex align-items-center justify-content-center position-relative" style="height: 400px;">
+                            <i class="fas fa-image text-muted" style="font-size: 4rem;"></i>
+                            <% if (product.gia_khuyen_mai) { %>
+                                <span class="badge bg-danger position-absolute top-0 end-0 m-3 fs-6">
+                                    SALE <%= Math.round((1 - product.gia_khuyen_mai / product.gia) * 100) %>%
+                                </span>
+                            <% } %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+            
+            <!-- Product Info -->
+            <div class="col-lg-6">
+                <div class="h-100">
+                    <h1 class="h3 mb-3"><%= product.ten_san_pham %></h1>
+                    
+                    <!-- Rating -->
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <% if (product.averageRating > 0) { %>
+                            <div class="d-flex align-items-center gap-1">
+                                <% for (let i = 1; i <= 5; i++) { %>
+                                    <i class="fas fa-star <%= i <= Math.round(product.averageRating) ? 'text-warning' : 'text-muted' %>"></i>
+                                <% } %>
+                            </div>
+                            <span class="text-muted">(<%= product.averageRating.toFixed(1) %>) • <%= product.reviewCount %> đánh giá</span>
+                        <% } else { %>
+                            <div class="d-flex align-items-center gap-1">
+                                <% for (let i = 1; i <= 5; i++) { %>
+                                    <i class="fas fa-star text-muted"></i>
+                                <% } %>
+                            </div>
+                            <span class="text-muted">Chưa có đánh giá</span>
+                        <% } %>
+                        <span class="badge bg-success">✓ Còn hàng</span>
+                    </div>
+                    
+                    <!-- Price -->
+                    <div class="mb-3">
+                        <% if (product.gia_khuyen_mai) { %>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="h4 text-danger mb-0 fw-bold">
+                                    <%= new Intl.NumberFormat('vi-VN').format(product.gia_khuyen_mai) %>₫
+                                </span>
+                                <span class="text-muted text-decoration-line-through">
+                                    <%= new Intl.NumberFormat('vi-VN').format(product.gia) %>₫
+                                </span>
+                            </div>
+                            <div class="text-success small">
+                                <i class="fas fa-tag me-1"></i>
+                                Tiết kiệm <%= new Intl.NumberFormat('vi-VN').format(product.gia - product.gia_khuyen_mai) %>₫ 
+                                (<%= Math.round((1 - product.gia_khuyen_mai / product.gia) * 100) %>%)
+                            </div>
+                        <% } else { %>
+                            <span class="h4 text-primary mb-0 fw-bold">
+                                <%= new Intl.NumberFormat('vi-VN').format(product.gia) %>₫
+                            </span>
+                        <% } %>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <p class="text-muted mb-0"><%= product.mo_ta_chi_tiet || product.mo_ta %></p>
+                    </div>
+                    
+                    <!-- Size Selection -->
+                    <div class="mb-3">
+                        <h6 class="mb-2">Kích thước <span class="text-danger">*</span></h6>
+                        <div class="row g-2">
+                            <% 
+                            // Kiểm tra nhiều cách có thể có sizes data
+                            let sizesData = product.sizes || product.kichThuocs || product.productSizes || [];
+                            
+                            // Debug log
+                            console.log('Available sizes:', sizesData);
+                            %>
+                            
+                            <% if (sizesData && sizesData.length > 0) { %>
+                                <% sizesData.forEach((size, index) => { %>
+                                    <div class="col-auto">
+                                        <input type="radio" 
+                                               name="size" 
+                                               id="size-<%= size.id || size.id_kich_thuoc %>"
+                                               value="<%= size.id || size.id_kich_thuoc %>" 
+                                               data-size-name="<%= size.ten_kich_thuoc || size.name %>"
+                                               data-price="<%= size.gia_ban || size.price || product.gia %>" 
+                                               data-stock="<%= size.so_luong_ton || size.stock || 10 %>"
+                                               class="btn-check size-radio"
+                                               <% if ((size.so_luong_ton || size.stock || 10) <= 0) { %>disabled<% } %>>
+                                        <label class="btn btn-outline-primary size-label" for="size-<%= size.id || size.id_kich_thuoc %>">
+                                            <%= size.ten_kich_thuoc || size.name %>
+                                            <% if ((size.so_luong_ton || size.stock || 10) <= 0) { %>
+                                                <span class="d-block small text-muted">Hết hàng</span>
+                                            <% } else if ((size.so_luong_ton || size.stock || 10) <= 5) { %>
+                                                <span class="d-block small text-warning">Còn <%= size.so_luong_ton || size.stock || 10 %></span>
+                                            <% } %>
+                                        </label>
+                                    </div>
+                                <% }) %>
+                            <% } else { %>
+                                <!-- Fallback: Tạo sizes mặc định nếu không có -->
+                                <div class="col-auto">
+                                    <input type="radio" 
+                                           name="size" 
+                                           id="size-default"
+                                           value="1" 
+                                           data-size-name="Mặc định"
+                                           data-price="<%= product.gia %>" 
+                                           data-stock="10"
+                                           class="btn-check size-radio">
+                                    <label class="btn btn-outline-primary size-label" for="size-default">
+                                        Mặc định
+                                    </label>
+                                </div>
+                                <div class="col-12">
+                                    <small class="text-muted">* Không có thông tin kích thước chi tiết</small>
+                                </div>
+                            <% } %>
+                        </div>
+                        <div id="size-error" class="text-danger small mt-1" style="display: none;">
+                            Vui lòng chọn kích thước
+                        </div>
+                    </div>
+
+                    <!-- Quantity and Add to Cart -->
+                    <div class="mb-3">
+                        <div class="row align-items-center mb-3">
+                            <div class="col-auto">
+                                <label class="form-label mb-0">Số lượng:</label>
+                            </div>
+                            <div class="col-auto">
+                                <div class="input-group" style="width: 120px;">
+                                    <button class="btn btn-outline-secondary" type="button" id="decrease-qty">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" id="quantity" value="1" min="1" max="999" class="form-control text-center">
+                                    <button class="btn btn-outline-secondary" type="button" id="increase-qty">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div id="stock-info" class="text-muted small"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-8">
+                                <button class="btn btn-primary w-100 btn-lg" id="add-to-cart-btn">
+                                    <i class="fas fa-cart-plus me-2"></i>
+                                    Thêm vào giỏ hàng
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button class="btn btn-outline-danger w-100 btn-lg" id="wishlist-btn" title="Thêm vào yêu thích">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Features -->
+                    <div class="border-top pt-3">
+                        <div class="row g-2 text-muted small">
+                            <div class="col-6">
+                                <i class="fas fa-shipping-fast me-2"></i>
+                                Miễn phí vận chuyển
+                            </div>
+                            <div class="col-6">
+                                <i class="fas fa-undo me-2"></i>
+                                Đổi trả trong 30 ngày
+                            </div>
+                            <div class="col-6">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                Bảo hành chính hãng
+                            </div>
+                            <div class="col-6">
+                                <i class="fas fa-credit-card me-2"></i>
+                                Thanh toán an toàn
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Tabs -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <ul class="nav nav-tabs" id="productTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab">
+                            Mô tả chi tiết
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="specifications-tab" data-bs-toggle="tab" data-bs-target="#specifications" type="button" role="tab">
+                            Thông số kỹ thuật
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                            Đánh giá (<%= product.reviewCount || 0 %>)
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content mt-3" id="productTabsContent">
+                    <div class="tab-pane fade show active" id="description" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <p class="text-muted mb-3"><%= product.mo_ta_chi_tiet || product.mo_ta %></p>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Đặc điểm nổi bật:</h6>
+                                        <ul class="list-unstyled mb-0 small">
+                                            <li><i class="fas fa-check text-success me-1"></i> Chất liệu cao cấp, bền đẹp</li>
+                                            <li><i class="fas fa-check text-success me-1"></i> Thiết kế thời trang, trendy</li>
+                                            <li><i class="fas fa-check text-success me-1"></i> Dễ dàng phối đồ</li>
+                                            <li><i class="fas fa-check text-success me-1"></i> Phù hợp nhiều dịp</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="specifications" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-semibold" style="width: 200px;">Chất liệu</td>
+                                        <td>Cotton 100%</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Xuất xứ</td>
+                                        <td>Việt Nam</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Kích thước</td>
+                                        <td>S, M, L, XL, XXL</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-semibold">Hướng dẫn bảo quản</td>
+                                        <td>Giặt máy ở nhiệt độ thường, không dùng chất tẩy</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="reviews" role="tabpanel">
+                        <!-- Review Summary -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-light text-center">
+                                    <div class="card-body">
+                                        <div class="display-4 fw-bold text-primary mb-2">
+                                            <%= product.averageRating > 0 ? product.averageRating.toFixed(1) : '0.0' %>
+                                        </div>
+                                        <div class="mb-2">
+                                            <% if (product.averageRating > 0) { %>
+                                                <% for (let i = 1; i <= 5; i++) { %>
+                                                    <i class="fas fa-star <%= i <= Math.round(product.averageRating) ? 'text-warning' : 'text-muted' %>"></i>
+                                                <% } %>
+                                            <% } else { %>
+                                                <% for (let i = 1; i <= 5; i++) { %>
+                                                    <i class="fas fa-star text-muted"></i>
+                                                <% } %>
+                                            <% } %>
+                                        </div>
+                                        <small class="text-muted"><%= product.reviewCount || 0 %> đánh giá</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <% 
+                                const ratingDistribution = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+                                if (product.reviews && product.reviews.length > 0) {
+                                    product.reviews.forEach(review => {
+                                        ratingDistribution[review.diem] = (ratingDistribution[review.diem] || 0) + 1;
+                                    });
+                                }
+                                %>
+                                <% [5, 4, 3, 2, 1].forEach(star => { %>
+                                    <% 
+                                    const count = ratingDistribution[star] || 0;
+                                    const total = product.reviewCount || 1;
+                                    const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
+                                    %>
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-2">
+                                            <small><%= star %> <i class="fas fa-star text-warning"></i></small>
+                                        </div>
+                                        <div class="col-8">
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-warning" style="width: <%= percentage %>%" role="progressbar"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-2">
+                                            <small class="text-muted"><%= count %></small>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </div>
+                        
+                        <!-- Individual Reviews -->
+                        <div class="row">
+                            <div class="col-12">
+                                <% if (product.reviews && product.reviews.length > 0) { %>
+                                    <% product.reviews.slice(0, 3).forEach(review => { %>
+                                        <div class="card mb-3">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <div>
+                                                        <h6 class="mb-1"><%= review.ho_ten %></h6>
+                                                        <div class="mb-1">
+                                                            <% for (let i = 1; i <= 5; i++) { %>
+                                                                <i class="fas fa-star <%= i <= review.diem ? 'text-warning' : 'text-muted' %>" style="font-size: 12px;"></i>
+                                                            <% } %>
+                                                        </div>
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        <%= new Date(review.ngay_tao).toLocaleDateString('vi-VN') %>
+                                                    </small>
+                                                </div>
+                                                <p class="mb-0 text-muted small">
+                                                    <%= review.binh_luan || 'Khách hàng đã đánh giá sản phẩm này.' %>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                    
+                                    <% if (product.reviews.length > 3) { %>
+                                        <div class="text-center">
+                                            <button class="btn btn-outline-primary" onclick="loadMoreReviews()">
+                                                Xem thêm <%= product.reviews.length - 3 %> đánh giá
+                                            </button>
+                                        </div>
+                                    <% } %>
+                                <% } else { %>
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-comment-alt text-muted mb-3" style="font-size: 3rem;"></i>
+                                        <h5>Chưa có đánh giá nào</h5>
+                                        <p class="text-muted">Hãy là người đầu tiên đánh giá sản phẩm này!</p>
+                                        <button class="btn btn-primary" onclick="writeReview()">
+                                            Viết đánh giá
+                                        </button>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Products -->
+        <% if (relatedProducts && relatedProducts.length > 0) { %>
+        <div class="row">
+            <div class="col-12">
+                <h4 class="mb-3">Sản phẩm liên quan</h4>
+                <div class="row g-3">
+                    <% relatedProducts.forEach(relatedProduct => { %>
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px; cursor: pointer;" onclick="window.location.href='/product/<%= relatedProduct.id %>'">
+                                    <i class="fas fa-tshirt text-muted" style="font-size: 2rem;"></i>
+                                </div>
+                                <div class="card-body">
+                                    <h6 class="card-title text-truncate"><%= relatedProduct.ten_san_pham %></h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <% if (relatedProduct.gia_khuyen_mai) { %>
+                                            <span class="text-danger fw-bold">
+                                                <%= new Intl.NumberFormat('vi-VN').format(relatedProduct.gia_khuyen_mai) %>₫
+                                            </span>
+                                        <% } else { %>
+                                            <span class="text-primary fw-bold">
+                                                <%= new Intl.NumberFormat('vi-VN').format(relatedProduct.gia) %>₫
+                                            </span>
+                                        <% } %>
+                                        <button class="btn btn-primary btn-sm" onclick="window.location.href='/product/<%= relatedProduct.id %>'">
+                                            Xem
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</section>
+
+<script>
+console.log('=== PRODUCT DETAIL PAGE INITIALIZING ===');
+
+// ===== EXTRACT PRODUCT ID FROM URL =====
+const getCurrentProductId = () => {
+    const path = window.location.pathname;
+    const match = path.match(/\/product\/(\d+)/);
+    return match ? parseInt(match[1]) : null;
+};
+
+// ===== GLOBAL CONFIGURATION =====
+const CONFIG = {
+    productId: getCurrentProductId(),
+    isUserLoggedIn: <%= typeof user !== 'undefined' && user ? 'true' : 'false' %>,
+    apiEndpoints: {
+        addToCart: '/customer/cart/add',
+        toggleFavorite: '/customer/api/favorites/toggle'
+    }
+};
+
+console.log('=== CONFIG INITIALIZED ===');
+console.log('Product ID from URL:', CONFIG.productId);
+console.log('User logged in:', CONFIG.isUserLoggedIn);
+
+// ===== GLOBAL VARIABLES =====
+let selectedSizeId = null;
+let selectedStock = 0;
+let currentQuantity = 1;
+let isLoading = false;
+
+// ===== DOM ELEMENTS =====
+const elements = {
+    quantityInput: null,
+    addToCartBtn: null,
+    decreaseBtn: null,
+    increaseBtn: null,
+    wishlistBtn: null,
+    stockInfo: null,
+    sizeError: null,
+    sizeRadios: null
+};
+
+// ===== DOM INITIALIZATION =====
+function initializeDOMElements() {
+    elements.quantityInput = document.getElementById('quantity');
+    elements.addToCartBtn = document.getElementById('add-to-cart-btn');
+    elements.decreaseBtn = document.getElementById('decrease-qty');
+    elements.increaseBtn = document.getElementById('increase-qty');
+    elements.wishlistBtn = document.getElementById('wishlist-btn');
+    elements.stockInfo = document.getElementById('stock-info');
+    elements.sizeError = document.getElementById('size-error');
+    elements.sizeRadios = document.querySelectorAll('input[name="size"]');
+    
+    console.log('=== DOM ELEMENTS FOUND ===');
+    Object.entries(elements).forEach(([key, element]) => {
+        console.log(`${key}:`, element ? 'Found' : 'Not found');
+    });
+}
+
+// ===== NOTIFICATION SYSTEM =====
+function showNotification(message, type = 'info') {
+    // Remove existing notifications
+    document.querySelectorAll('.toast-container .toast').forEach(toast => toast.remove());
+    
+    // Create toast container if not exists
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.className = 'toast-container position-fixed top-0 end-0 p-3';
+        container.style.zIndex = '1055';
+        document.body.appendChild(container);
+    }
+    
+    // Create toast
+    const toastId = 'toast-' + Date.now();
+    const bgClass = {
+        'success': 'bg-success',
+        'error': 'bg-danger',
+        'warning': 'bg-warning',
+        'info': 'bg-info'
+    }[type] || 'bg-info';
+    
+    const iconClass = {
+        'success': 'fa-check-circle',
+        'error': 'fa-times-circle',
+        'warning': 'fa-exclamation-triangle',
+        'info': 'fa-info-circle'
+    }[type] || 'fa-info-circle';
+    
+    const toast = document.createElement('div');
+    toast.id = toastId;
+    toast.className = `toast align-items-center text-white ${bgClass} border-0`;
+    toast.setAttribute('role', 'alert');
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas ${iconClass} me-2"></i>${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    container.appendChild(toast);
+    
+    // Show toast
+    if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+        new bootstrap.Toast(toast, { delay: 5000 }).show();
+    } else {
+        toast.style.display = 'block';
+        setTimeout(() => toast.remove(), 5000);
+    }
+}
+
+// ===== SIZE SELECTION MANAGEMENT =====
+function setupSizeSelection() {
+    if (!elements.sizeRadios || elements.sizeRadios.length === 0) {
+        console.warn('No size radios found');
+        return;
+    }
+    
+    console.log('=== SETTING UP SIZE SELECTION ===');
+    console.log('Found size radios:', elements.sizeRadios.length);
+    
+    elements.sizeRadios.forEach((radio, index) => {
+        const sizeData = {
+            id: radio.id,
+            value: radio.value,
+            sizeName: radio.getAttribute('data-size-name'),
+            stock: radio.getAttribute('data-stock'),
+            price: radio.getAttribute('data-price')
+        };
+        
+        console.log(`Size ${index}:`, sizeData);
+        
+        radio.addEventListener('change', function() {
+            if (this.checked) {
+                selectedSizeId = parseInt(this.value);
+                selectedStock = parseInt(this.getAttribute('data-stock')) || 0;
+                
+                console.log('=== SIZE SELECTED ===');
+                console.log('Size ID:', selectedSizeId);
+                console.log('Size Name:', this.getAttribute('data-size-name'));
+                console.log('Stock:', selectedStock);
+                
+                updateStockDisplay(selectedStock);
+                updateQuantityConstraints();
+                hideSizeError();
+            }
+        });
+    });
+    
+    // Auto-select first available size
+    const firstAvailableSize = Array.from(elements.sizeRadios).find(radio => !radio.disabled);
+    if (firstAvailableSize) {
+        firstAvailableSize.checked = true;
+        firstAvailableSize.dispatchEvent(new Event('change'));
+        console.log('Auto-selected first available size:', firstAvailableSize.value);
+    }
+}
+
+// ===== STOCK DISPLAY MANAGEMENT =====
+function updateStockDisplay(stock) {
+    if (!elements.stockInfo) return;
+    
+    let html, className;
+    
+    if (stock <= 0) {
+        html = '<i class="fas fa-exclamation-triangle text-danger me-1"></i>Sản phẩm hết hàng';
+        className = 'text-danger small';
+        if (elements.addToCartBtn) elements.addToCartBtn.disabled = true;
+    } else if (stock <= 5) {
+        html = `<i class="fas fa-info-circle text-warning me-1"></i>Chỉ còn ${stock} sản phẩm`;
+        className = 'text-warning small';
+        if (elements.addToCartBtn) elements.addToCartBtn.disabled = false;
+    } else {
+        html = `<i class="fas fa-check-circle text-success me-1"></i>Còn ${stock} sản phẩm`;
+        className = 'text-success small';
+        if (elements.addToCartBtn) elements.addToCartBtn.disabled = false;
+    }
+    
+    elements.stockInfo.innerHTML = html;
+    elements.stockInfo.className = className;
+}
+
+// ===== QUANTITY MANAGEMENT =====
+function setupQuantityControls() {
+    // Decrease button
+    if (elements.decreaseBtn) {
+        elements.decreaseBtn.addEventListener('click', () => {
+            const newQuantity = Math.max(1, currentQuantity - 1);
+            updateQuantity(newQuantity);
+        });
+    }
+    
+    // Increase button
+    if (elements.increaseBtn) {
+        elements.increaseBtn.addEventListener('click', () => {
+            const newQuantity = Math.min(selectedStock || 999, currentQuantity + 1);
+            updateQuantity(newQuantity);
+        });
+    }
+    
+    // Quantity input
+    if (elements.quantityInput) {
+        elements.quantityInput.addEventListener('input', function() {
+            const value = parseInt(this.value) || 1;
+            updateQuantity(value);
+        });
+        
+        elements.quantityInput.addEventListener('blur', function() {
+            if (!this.value || parseInt(this.value) < 1) {
+                updateQuantity(1);
+            }
+        });
+    }
+}
+
+function updateQuantity(newQuantity) {
+    // Validate quantity
+    newQuantity = Math.max(1, parseInt(newQuantity) || 1);
+    
+    if (selectedStock > 0 && newQuantity > selectedStock) {
+        newQuantity = selectedStock;
+        showNotification(`Chỉ còn ${selectedStock} sản phẩm`, 'warning');
+    }
+    
+    currentQuantity = newQuantity;
+    
+    // Update input
+    if (elements.quantityInput) {
+        elements.quantityInput.value = newQuantity;
+    }
+    
+    // Update button states
+    updateQuantityButtonStates();
+    
+    console.log('Quantity updated to:', newQuantity);
+}
+
+function updateQuantityConstraints() {
+    if (elements.quantityInput) {
+        elements.quantityInput.max = selectedStock || 999;
+    }
+    
+    // Adjust current quantity if it exceeds stock
+    if (currentQuantity > selectedStock && selectedStock > 0) {
+        updateQuantity(selectedStock);
+    }
+    
+    updateQuantityButtonStates();
+}
+
+function updateQuantityButtonStates() {
+    if (elements.decreaseBtn) {
+        elements.decreaseBtn.disabled = currentQuantity <= 1;
+    }
+    
+    if (elements.increaseBtn) {
+        elements.increaseBtn.disabled = currentQuantity >= selectedStock || selectedStock <= 0;
+    }
+}
+
+// ===== SIZE ERROR MANAGEMENT =====
+function showSizeError() {
+    if (elements.sizeError) {
+        elements.sizeError.style.display = 'block';
+    }
+}
+
+function hideSizeError() {
+    if (elements.sizeError) {
+        elements.sizeError.style.display = 'none';
+    }
+}
+
+// ===== ADD TO CART FUNCTIONALITY =====
+async function handleAddToCart() {
+    if (isLoading) return;
+    
+    console.log('=== ADD TO CART INITIATED ===');
+    console.log('Product ID:', CONFIG.productId);
+    console.log('Selected Size ID:', selectedSizeId);
+    console.log('Current Quantity:', currentQuantity);
+    console.log('User Logged In:', CONFIG.isUserLoggedIn);
+    
+    // Validate user login
+    if (!CONFIG.isUserLoggedIn) {
+        showNotification('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng', 'warning');
+        setTimeout(() => {
+            window.location.href = '/auth/login';
+        }, 1500);
+        return;
+    }
+    
+    // Validate product ID
+    if (!CONFIG.productId) {
+        console.error('Product ID not found');
+        showNotification('Lỗi: Không tìm thấy thông tin sản phẩm', 'error');
+        return;
+    }
+    
+    // Validate size selection
+    if (!selectedSizeId) {
+        console.log('No size selected');
+        showSizeError();
+        showNotification('Vui lòng chọn kích thước!', 'warning');
+        return;
+    }
+    
+    hideSizeError();
+    
+    // Validate stock
+    if (selectedStock <= 0) {
+        showNotification('Sản phẩm đã hết hàng!', 'error');
+        return;
+    }
+    
+    if (currentQuantity > selectedStock) {
+        showNotification(`Chỉ còn ${selectedStock} sản phẩm`, 'warning');
+        updateQuantity(selectedStock);
+        return;
+    }
+    
+    // Prepare request data
+    const requestData = {
+        productId: CONFIG.productId,
+        sizeId: selectedSizeId,
+        quantity: currentQuantity
+    };
+    
+    console.log('=== REQUEST DATA ===');
+    console.log('Request data:', requestData);
+    
+    // Validate request data
+    if (!requestData.productId || !requestData.sizeId || !requestData.quantity) {
+        console.error('Invalid request data:', requestData);
+        showNotification('Dữ liệu không hợp lệ', 'error');
+        return;
+    }
+    
+    // Set loading state
+    setAddToCartLoading(true);
+    isLoading = true;
+    
+    try {
+        console.log('=== SENDING REQUEST ===');
+        console.log('URL:', CONFIG.apiEndpoints.addToCart);
+        console.log('Body:', JSON.stringify(requestData));
+        
+        const response = await fetch(CONFIG.apiEndpoints.addToCart, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(requestData)
+        });
+        
+        console.log('=== RESPONSE RECEIVED ===');
+        console.log('Status:', response.status);
+        console.log('OK:', response.ok);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Error response:', errorText);
+            
+            try {
+                const errorData = JSON.parse(errorText);
+                showNotification(errorData.message || 'Có lỗi xảy ra', 'error');
+            } catch (e) {
+                showNotification('Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng', 'error');
+            }
+            return;
+        }
+        
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            const text = await response.text();
+            console.error('Response is not JSON:', text.substring(0, 200));
+            showNotification('Lỗi server, vui lòng thử lại sau', 'error');
+            return;
+        }
+        
+        const data = await response.json();
+        console.log('=== SUCCESS RESPONSE ===');
+        console.log('Response data:', data);
+        
+        if (data.success) {
+            showNotification(data.message || 'Đã thêm sản phẩm vào giỏ hàng', 'success');
+            updateCartCount(data.cartCount);
+            updateQuantity(1); // Reset quantity to 1
+        } else {
+            showNotification(data.message || 'Có lỗi xảy ra', 'error');
+        }
+        
+    } catch (error) {
+        console.error('=== FETCH ERROR ===');
+        console.error('Error:', error);
+        showNotification('Có lỗi xảy ra. Vui lòng thử lại.', 'error');
+    } finally {
+        setAddToCartLoading(false);
+        isLoading = false;
+    }
+}
+
+function setAddToCartLoading(loading) {
+    if (!elements.addToCartBtn) return;
+    
+    if (loading) {
+        elements.addToCartBtn.dataset.originalText = elements.addToCartBtn.innerHTML;
+        elements.addToCartBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang thêm...';
+        elements.addToCartBtn.disabled = true;
+    } else {
+        if (elements.addToCartBtn.dataset.originalText) {
+            elements.addToCartBtn.innerHTML = elements.addToCartBtn.dataset.originalText;
+        }
+        elements.addToCartBtn.disabled = selectedStock <= 0;
+    }
+}
+
+// ===== CART COUNT UPDATE =====
+function updateCartCount(count) {
+    const cartCountElements = document.querySelectorAll('.cart-count');
+    cartCountElements.forEach(element => {
+        element.textContent = count;
+        element.style.display = count > 0 ? 'inline-block' : 'none';
+    });
+}
+
+// ===== WISHLIST FUNCTIONALITY =====
+function setupWishlistButton() {
+    if (!elements.wishlistBtn) return;
+    
+    elements.wishlistBtn.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        handleToggleWishlist();
+    });
+}
+
+async function handleToggleWishlist() {
+    if (!CONFIG.isUserLoggedIn) {
+        showNotification('Vui lòng đăng nhập để thêm sản phẩm vào yêu thích', 'warning');
+        setTimeout(() => {
+            window.location.href = '/auth/login';
+        }, 1500);
+        return;
+    }
+    
+    if (!CONFIG.productId) {
+        showNotification('Lỗi: Không tìm thấy thông tin sản phẩm', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch(CONFIG.apiEndpoints.toggleFavorite, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ productId: CONFIG.productId })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            if (data.success) {
+                toggleWishlistUI(data.action === 'added');
+                showNotification(data.message, 'success');
+            } else {
+                showNotification(data.message || 'Có lỗi xảy ra', 'error');
+            }
+        } else {
+            showNotification('Có lỗi xảy ra khi cập nhật yêu thích', 'error');
+        }
+    } catch (error) {
+        console.error('Wishlist toggle error:', error);
+        showNotification('Có lỗi xảy ra. Vui lòng thử lại.', 'error');
+    }
+}
+
+function toggleWishlistUI(isActive) {
+    if (!elements.wishlistBtn) return;
+    
+    const icon = elements.wishlistBtn.querySelector('i');
+    if (!icon) return;
+    
+    if (isActive) {
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        elements.wishlistBtn.classList.remove('btn-outline-danger');
+        elements.wishlistBtn.classList.add('btn-danger');
+        elements.wishlistBtn.title = 'Xóa khỏi yêu thích';
+    } else {
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        elements.wishlistBtn.classList.remove('btn-danger');
+        elements.wishlistBtn.classList.add('btn-outline-danger');
+        elements.wishlistBtn.title = 'Thêm vào yêu thích';
+    }
+}
+
+// ===== IMAGE MANAGEMENT =====
+function changeMainImage(src, thumbnail) {
+    const mainImage = document.getElementById('main-image');
+    if (mainImage) {
+        const img = mainImage.querySelector('img');
+        if (img) {
+            img.src = src;
+        }
+    }
+    
+    // Update thumbnail active state
+    document.querySelectorAll('.thumbnail-image').forEach(thumb => {
+        thumb.classList.remove('active');
+    });
+    if (thumbnail) {
+        thumbnail.classList.add('active');
+    }
+}
+
+// ===== EVENT LISTENERS SETUP =====
+function setupEventListeners() {
+    // Add to cart button
+    if (elements.addToCartBtn) {
+        elements.addToCartBtn.addEventListener('click', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            handleAddToCart();
+        });
+        console.log('Add to cart button event listener added');
+    }
+    
+    // Setup other controls
+    setupSizeSelection();
+    setupQuantityControls();
+    setupWishlistButton();
+}
+
+// ===== MAIN INITIALIZATION =====
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('=== DOM CONTENT LOADED ===');
+    
+    // Validate product ID
+    if (!CONFIG.productId) {
+        console.error('=== CRITICAL ERROR: Product ID not found ===');
+        showNotification('Lỗi: Không tìm thấy thông tin sản phẩm', 'error');
+        return;
+    }
+    
+    // Initialize DOM elements
+    initializeDOMElements();
+    
+    // Setup all event listeners
+    setupEventListeners();
+    
+    // Initialize quantity
+    updateQuantity(1);
+    
+    console.log('=== PRODUCT DETAIL PAGE READY ===');
+    console.log('Configuration:', CONFIG);
+    console.log('Selected Size ID:', selectedSizeId);
+    console.log('Current Quantity:', currentQuantity);
+    console.log('Selected Stock:', selectedStock);
+});
+
+// ===== GLOBAL FUNCTIONS FOR EXTERNAL CALLS =====
+window.changeMainImage = changeMainImage;
+window.loadMoreReviews = function() {
+    console.log('Load more reviews - to be implemented');
+};
+window.writeReview = function() {
+    console.log('Write review - to be implemented');
+};
+
+console.log('=== PRODUCT DETAIL SCRIPT LOADED ===');
+</script>

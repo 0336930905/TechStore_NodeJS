@@ -1,0 +1,723 @@
+<!-- Main Content -->
+<div class="main-content">
+    <div class="container py-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/" class="text-decoration-none">
+                        <i class="fas fa-home"></i> Trang chủ
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/customer/cart" class="text-decoration-none">
+                        <i class="fas fa-shopping-cart"></i> Giỏ hàng
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <i class="fas fa-credit-card"></i> Thanh toán
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="text-center">
+                    <h1 class="h2 fw-bold text-primary mb-2">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Thanh toán đơn hàng
+                    </h1>
+                    <p class="text-muted">Hoàn tất thông tin để đặt hàng</p>
+                </div>
+            </div>
+        </div>
+
+        <form id="checkout-form">
+            <div class="row g-4">
+                <!-- Customer Information -->
+                <div class="col-lg-8">
+                    <!-- Address Information -->
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header bg-primary text-white py-2">
+                            <h6 class="mb-0">
+                                <i class="fas fa-user me-2"></i>
+                                Thông tin người nhận
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <% if (addresses && addresses.length > 0) { %>
+                            <!-- Address Selection -->
+                            <div class="mb-3">
+                                <h6 class="mb-3">Chọn địa chỉ giao hàng:</h6>
+                                <div class="row g-3">
+                                    <% addresses.forEach((address, index) => { %>
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="address_type" value="existing" 
+                                                   id="address_<%= address.id %>" 
+                                                   data-address-id="<%= address.id %>"
+                                                   data-ho-ten="<%= address.ho_ten %>"
+                                                   data-so-dien-thoai="<%= address.so_dien_thoai %>"
+                                                   data-dia-chi="<%= address.dia_chi_chi_tiet %>, <%= address.phuong_xa %>, <%= address.quan_huyen %>, <%= address.tinh_thanh_pho %>"
+                                                   <%= (defaultAddress && defaultAddress.id === address.id) || index === 0 ? 'checked' : '' %>>
+                                            <label class="form-check-label w-100" for="address_<%= address.id %>">
+                                                <div class="card h-100">
+                                                    <div class="card-body p-3">
+                                                        <h6 class="card-title mb-2">
+                                                            <%= address.ho_ten %>
+                                                            <% if (address.la_dia_chi_mac_dinh) { %>
+                                                                <span class="badge bg-success ms-2">Mặc định</span>
+                                                            <% } %>
+                                                        </h6>
+                                                        <p class="card-text small text-muted mb-1">
+                                                            <i class="fas fa-phone me-1"></i>
+                                                            <%= address.so_dien_thoai %>
+                                                        </p>
+                                                        <p class="card-text small text-muted mb-0">
+                                                            <i class="fas fa-map-marker-alt me-1"></i>
+                                                            <%= address.dia_chi_chi_tiet %>, <%= address.phuong_xa %>, 
+                                                            <%= address.quan_huyen %>, <%= address.tinh_thanh_pho %>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <% }); %>
+                                    
+                                    <!-- New Address Option -->
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="address_type" value="new" id="address_new">
+                                            <label class="form-check-label w-100" for="address_new">
+                                                <div class="card h-100">
+                                                    <div class="card-body p-3 d-flex align-items-center justify-content-center">
+                                                        <div class="text-center">
+                                                            <i class="fas fa-plus text-primary mb-2" style="font-size: 2rem;"></i>
+                                                            <h6 class="mb-0">Sử dụng địa chỉ khác</h6>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <% } else { %>
+                            <input type="hidden" name="address_type" value="new">
+                            <% } %>
+                            
+                            <!-- New Address Form -->
+                            <div id="new-address-form" class="border-top pt-3" 
+                                 style="<%= (!addresses || addresses.length === 0) ? 'display: block' : 'display: none' %>">
+                                <h6 class="mb-3">Thông tin địa chỉ mới:</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="new_ho_ten" 
+                                               value="<%= userInfo.ho_ten || '' %>" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                                        <input type="tel" class="form-control" name="new_so_dien_thoai" 
+                                               value="<%= userInfo.so_dien_thoai || '' %>" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="new_tinh_thanh_pho" 
+                                               placeholder="VD: Hồ Chí Minh" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Quận/Huyện <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="new_quan_huyen" 
+                                               placeholder="VD: Quận 1" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Phường/Xã <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="new_phuong_xa" 
+                                               placeholder="VD: Phường Bến Nghé" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="new_dia_chi_chi_tiet" 
+                                               placeholder="Số nhà, tên đường..." required>
+                                    </div>
+                                    <% if (addresses && addresses.length > 0) { %>
+                                    <div class="col-12">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="save_address" value="1" id="save_address">
+                                            <label class="form-check-label" for="save_address">
+                                                Lưu địa chỉ này cho lần mua hàng sau
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Note -->
+                            <div class="mt-3">
+                                <label class="form-label">Ghi chú đơn hàng</label>
+                                <textarea class="form-control" name="ghi_chu" rows="2" 
+                                          placeholder="Yêu cầu đặc biệt về đơn hàng (tùy chọn)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-success text-white py-2">
+                            <h6 class="mb-0">
+                                <i class="fas fa-money-bill me-2"></i>
+                                Phương thức thanh toán
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="phuong_thuc_thanh_toan" 
+                                               value="cod" id="cod" checked>
+                                        <label class="form-check-label w-100" for="cod">
+                                            <div class="card text-center h-100">
+                                                <div class="card-body py-3">
+                                                    <i class="fas fa-money-bill-wave text-warning fa-2x mb-2"></i>
+                                                    <h6 class="mb-1">COD</h6>
+                                                    <small class="text-muted">Thanh toán khi nhận hàng</small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="phuong_thuc_thanh_toan" 
+                                               value="bank_transfer" id="bank_transfer">
+                                        <label class="form-check-label w-100" for="bank_transfer">
+                                            <div class="card text-center h-100">
+                                                <div class="card-body py-3">
+                                                    <i class="fas fa-university text-info fa-2x mb-2"></i>
+                                                    <h6 class="mb-1">Ngân hàng</h6>
+                                                    <small class="text-muted">Chuyển khoản</small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="phuong_thuc_thanh_toan" 
+                                               value="momo" id="momo">
+                                        <label class="form-check-label w-100" for="momo">
+                                            <div class="card text-center h-100">
+                                                <div class="card-body py-3">
+                                                    <i class="fab fa-cc-visa text-primary fa-2x mb-2"></i>
+                                                    <h6 class="mb-1">MoMo</h6>
+                                                    <small class="text-muted">Ví điện tử</small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="col-lg-4">
+                    <!-- Order Items -->
+                    <div class="card shadow-sm border-0 mb-3">
+                        <div class="card-header bg-info text-white py-2">
+                            <h6 class="mb-0">
+                                <i class="fas fa-shopping-bag me-2"></i>
+                                Đơn hàng của bạn
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="order-items" style="max-height: 300px; overflow-y: auto;">
+                                <% cartItems.forEach(item => { %>
+                                <input type="hidden" name="cartItemIds[]" value="<%= item.id %>">
+                                <div class="row align-items-center mb-3 pb-2 border-bottom">
+                                    <div class="col-3">
+                                        <div class="position-relative">
+                                            <img src="<%= item.hinh_anh ? item.hinh_anh.duong_dan_hinh : '/images/placeholder.jpg' %>" 
+                                                 alt="<%= item.ten_san_pham %>" 
+                                                 class="img-fluid rounded" 
+                                                 style="width: 60px; height: 60px; object-fit: cover;">
+                                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary">
+                                                <%= item.so_luong %>
+                                            </span>
+                                            <!-- Promotion Badge - MỚI -->
+                                           
+                                        </div>
+                                    </div>
+                                    <div class="col-9">
+                                        <h6 class="mb-1 small"><%= item.ten_san_pham %></h6>
+                                        <small class="text-muted d-block">Size: <%= item.ten_kich_thuoc %></small>
+                                        
+                                        <!-- Promotion Info - MỚI -->
+                                        <% if (item.co_khuyen_mai && item.phan_tram_giam > 0) { %>
+                                        <div class="mt-1">
+                                            <small class="text-success d-block">
+                                                <i class="fas fa-tag me-1"></i>
+                                                <%= item.ten_khuyen_mai || 'Khuyến mãi đặc biệt' %>
+                                            </small>
+                                            <div class="price-section">
+                                                <small class="text-muted text-decoration-line-through">
+                                                    <%= Math.round(item.gia_goc).toLocaleString('vi-VN') %>₫ x <%= item.so_luong %>
+                                                </small>
+                                                <div class="fw-bold text-danger small">
+                                                    <%= Math.round(item.gia_khuyen_mai).toLocaleString('vi-VN') %>₫ x <%= item.so_luong %> = 
+                                                    <%= Math.round(item.thanh_tien_khuyen_mai).toLocaleString('vi-VN') %>₫
+                                                </div>
+                                                <small class="text-success">
+                                                    Tiết kiệm: <%= Math.round(item.tiet_kiem_tong).toLocaleString('vi-VN') %>₫
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <% } else { %>
+                                        <div class="fw-bold text-primary small">
+                                            <%= Math.round(item.gia).toLocaleString('vi-VN') %>₫ x <%= item.so_luong %> = 
+                                            <%= Math.round(item.gia * item.so_luong).toLocaleString('vi-VN') %>₫
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <% }); %>
+                            </div>
+                            
+                            <!-- Order Totals - CẬP NHẬT -->
+                            <div class="order-totals">
+                                <!-- Tạm tính gốc -->
+                                <div class="row mb-2">
+                                    <div class="col-8">Tạm tính (<%= itemCount %> sản phẩm):</div>
+                                    <div class="col-4 text-end">
+                                        <%= Math.round(subtotalOriginal).toLocaleString('vi-VN') %>₫
+                                    </div>
+                                </div>
+                                
+                                <!-- Khuyến mãi nếu có -->
+                                <% if (hasDiscount && totalDiscount > 0) { %>
+                                <div class="row mb-2 text-success">
+                                    <div class="col-8">
+                                        <i class="fas fa-tag me-1"></i>
+                                        Tổng khuyến mãi:
+                                    </div>
+                                    <div class="col-4 text-end">
+                                        -<%= Math.round(totalDiscount).toLocaleString('vi-VN') %>₫
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-2">
+                                    <div class="col-8">Tạm tính sau KM:</div>
+                                    <div class="col-4 text-end fw-bold">
+                                        <%= Math.round(subtotalAfterPromotion).toLocaleString('vi-VN') %>₫
+                                    </div>
+                                </div>
+                                <% } %>
+                                
+                                <!-- Phí vận chuyển -->
+                                <div class="row mb-2">
+                                    <div class="col-8">
+                                        Phí vận chuyển:
+                                        <% if (!isFreeShipping) { %>
+                                        <i class="fas fa-info-circle text-muted ms-1" 
+                                           data-bs-toggle="tooltip" 
+                                           title="Miễn phí vận chuyển cho đơn hàng từ <%= Math.round(shipping.threshold).toLocaleString('vi-VN') %>₫"></i>
+                                        <% } %>
+                                    </div>
+                                    <div class="col-4 text-end <%= isFreeShipping ? 'text-success' : '' %>">
+                                        <% if (isFreeShipping) { %>
+                                            <i class="fas fa-gift me-1"></i>Miễn phí
+                                        <% } else { %>
+                                            <%= Math.round(shippingFee).toLocaleString('vi-VN') %>₫
+                                        <% } %>
+                                    </div>
+                                </div>
+                                
+                                <!-- Thông báo miễn phí vận chuyển -->
+                                <% if (!isFreeShipping && amountToFreeShipping > 0) { %>
+                                <div class="alert alert-info py-2 mb-2">
+                                    <small>
+                                        <i class="fas fa-truck me-1"></i>
+                                        Mua thêm <strong><%= Math.round(amountToFreeShipping).toLocaleString('vi-VN') %>₫</strong> 
+                                        để được miễn phí ship!
+                                    </small>
+                                </div>
+                                <% } %>
+                                
+                                <!-- Thông báo tiết kiệm -->
+                                <% if (hasDiscount && totalDiscount > 0) { %>
+                                <div class="alert alert-success py-2 mb-2">
+                                    <small>
+                                        <i class="fas fa-trophy me-1"></i>
+                                        Bạn đã tiết kiệm được <strong><%= Math.round(totalDiscount).toLocaleString('vi-VN') %>₫</strong>
+                                        <% if (isFreeShipping) { %> + phí vận chuyển!<% } else { %>!<% } %>
+                                    </small>
+                                </div>
+                                <% } else if (isFreeShipping) { %>
+                                <div class="alert alert-success py-2 mb-2">
+                                    <small>
+                                        <i class="fas fa-shipping-fast me-1"></i>
+                                        Bạn được <strong>miễn phí vận chuyển</strong>!
+                                    </small>
+                                </div>
+                                <% } %>
+                                
+                                <hr>
+                                <div class="row fw-bold text-primary">
+                                    <div class="col-8">Tổng cộng:</div>
+                                    <div class="col-4 text-end">
+                                        <%= Math.round(finalTotal).toLocaleString('vi-VN') %>₫
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons - CẬP NHẬT -->
+                            <div class="d-grid gap-2 mt-3">
+                                <button type="button" id="place-order-btn" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Đặt hàng <%= Math.round(finalTotal).toLocaleString('vi-VN') %>₫
+                                </button>
+                                
+                                <a href="/customer/cart" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Quay về giỏ hàng
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Security Info -->
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-light py-2">
+                            <h6 class="mb-0">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                Bảo mật thanh toán
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-2">
+                                <div class="col-1"><i class="fas fa-check-circle text-success"></i></div>
+                                <div class="col-11"><small>Mã hóa SSL 256-bit</small></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-1"><i class="fas fa-check-circle text-success"></i></div>
+                                <div class="col-11"><small>Thông tin được bảo mật</small></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-1"><i class="fas fa-check-circle text-success"></i></div>
+                                <div class="col-11"><small>Thanh toán an toàn 100%</small></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>Đang xử lý đơn hàng...</h5>
+                <p class="text-muted mb-0">Vui lòng chờ trong giây lát</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+console.log('🚀 Checkout page loading...');
+
+// ===== GLOBAL STATE =====
+let isProcessing = false;
+
+// ===== SIMPLE ALERT SYSTEM =====
+function showMessage(message, type = 'info') {
+    if (type === 'success') {
+        alert('✅ ' + message);
+    } else if (type === 'error') {
+        alert('❌ ' + message);
+    } else {
+        alert('ℹ️ ' + message);
+    }
+}
+
+// ===== COLLECT ALL FORM DATA =====
+function getAllFormData() {
+    console.log('📝 Collecting form data...');
+    
+    const form = document.getElementById('checkout-form');
+    if (!form) {
+        throw new Error('Form không tìm thấy');
+    }
+    
+    const formData = new FormData(form);
+    
+    // Log all form data for debugging
+    console.log('Form data collected:');
+    for (let [key, value] of formData.entries()) {
+        console.log(`  ${key}: ${value}`);
+    }
+    
+    return formData;
+}
+
+// ===== VALIDATE FORM DATA =====
+function validateFormData(formData) {
+    console.log('✅ Validating form...');
+    
+    // Check cart items
+    const cartItemIds = formData.getAll('cartItemIds[]');
+    if (cartItemIds.length === 0) {
+        return { valid: false, message: 'Không có sản phẩm nào trong đơn hàng' };
+    }
+    
+    // Check address
+    const addressType = formData.get('address_type');
+    if (!addressType) {
+        return { valid: false, message: 'Vui lòng chọn địa chỉ giao hàng' };
+    }
+    
+    // Validate new address if selected
+    if (addressType === 'new') {
+        const requiredFields = [
+            'new_ho_ten', 'new_so_dien_thoai', 'new_tinh_thanh_pho',
+            'new_quan_huyen', 'new_phuong_xa', 'new_dia_chi_chi_tiet'
+        ];
+        
+        for (let field of requiredFields) {
+            const value = formData.get(field);
+            if (!value || value.trim() === '') {
+                const label = field.replace('new_', '').replace('_', ' ');
+                return { valid: false, message: `${label} không được để trống` };
+            }
+        }
+        
+        // Check phone number
+        const phone = formData.get('new_so_dien_thoai');
+        if (!/^[0-9]{10,11}$/.test(phone.replace(/\s/g, ''))) {
+            return { valid: false, message: 'Số điện thoại không hợp lệ' };
+        }
+    }
+    
+    // Check payment method
+    const paymentMethod = formData.get('phuong_thuc_thanh_toan');
+    if (!paymentMethod) {
+        return { valid: false, message: 'Vui lòng chọn phương thức thanh toán' };
+    }
+    
+    return { valid: true };
+}
+
+// ===== PREPARE ORDER DATA FOR API =====
+function prepareOrderData(formData) {
+    console.log('📦 Preparing order data...');
+    
+    const addressType = formData.get('address_type');
+    const cartItemIds = formData.getAll('cartItemIds[]').map(id => parseInt(id));
+    
+    const orderData = {
+        cartItemIds: cartItemIds,
+        ghi_chu: formData.get('ghi_chu') || '',
+        phuong_thuc_thanh_toan: formData.get('phuong_thuc_thanh_toan')
+    };
+    
+    if (addressType === 'new') {
+        orderData.addressId = 'new';
+        orderData.newAddress = {
+            ho_ten: formData.get('new_ho_ten').trim(),
+            so_dien_thoai: formData.get('new_so_dien_thoai').trim(),
+            dia_chi_chi_tiet: formData.get('new_dia_chi_chi_tiet').trim(),
+            tinh_thanh_pho: formData.get('new_tinh_thanh_pho').trim(),
+            quan_huyen: formData.get('new_quan_huyen').trim(),
+            phuong_xa: formData.get('new_phuong_xa').trim(),
+            saveAddress: formData.get('save_address') === '1'
+        };
+    } else {
+        // Get selected address ID
+        const selectedRadio = document.querySelector('input[name="address_type"]:checked[value="existing"]');
+        if (selectedRadio && selectedRadio.dataset.addressId) {
+            orderData.addressId = parseInt(selectedRadio.dataset.addressId);
+        }
+    }
+    
+    console.log('Order data prepared:', orderData);
+    return orderData;
+}
+
+// ===== SEND ORDER TO SERVER =====
+async function submitOrderToServer(orderData) {
+    console.log('🚀 Sending order to server...');
+    console.log('API: POST /checkout/place-order');
+    console.log('Data:', JSON.stringify(orderData, null, 2));
+    
+    const response = await fetch('/checkout/place-order', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(orderData)
+    });
+    
+    console.log('Response status:', response.status);
+    
+    if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Error response:', errorText);
+        
+        try {
+            const errorData = JSON.parse(errorText);
+            throw new Error(errorData.message || 'Có lỗi xảy ra');
+        } catch (e) {
+            throw new Error(`Lỗi ${response.status}: ${response.statusText}`);
+        }
+    }
+    
+    const result = await response.json();
+    console.log('✅ Order submitted successfully:', result);
+    
+    if (!result.success) {
+        throw new Error(result.message || 'Đặt hàng thất bại');
+    }
+    
+    return result;
+}
+
+// ===== MAIN ORDER PROCESSING FUNCTION =====
+async function processOrder() {
+    if (isProcessing) {
+        console.log('⏳ Already processing, skipping...');
+        return;
+    }
+    
+    console.log('🎯 Starting order process...');
+    isProcessing = true;
+    
+    const btn = document.getElementById('place-order-btn');
+    const originalHtml = btn.innerHTML;
+    
+    try {
+        // Show loading
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang xử lý...';
+        btn.disabled = true;
+        
+        // Step 1: Collect form data
+        const formData = getAllFormData();
+        
+        // Step 2: Validate
+        const validation = validateFormData(formData);
+        if (!validation.valid) {
+            showMessage(validation.message, 'error');
+            return;
+        }
+        
+        // Step 3: Prepare data
+        const orderData = prepareOrderData(formData);
+        
+        // Step 4: Submit to server
+        const result = await submitOrderToServer(orderData);
+        
+        // Step 5: Success
+        showMessage(`Đặt hàng thành công! Mã đơn hàng: ${result.orderCode}`, 'success');
+        
+        // Step 6: Redirect
+        console.log('🎉 Redirecting to success page...');
+        setTimeout(() => {
+            window.location.href = `/checkout/success/${result.orderId}`;
+        }, 1000);
+        
+    } catch (error) {
+        console.error('❌ Order processing failed:', error);
+        showMessage(error.message || 'Có lỗi xảy ra khi đặt hàng', 'error');
+    } finally {
+        // Reset button
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+        isProcessing = false;
+    }
+}
+
+// ===== SETUP ADDRESS SELECTION =====
+function setupAddressSelection() {
+    const radios = document.querySelectorAll('input[name="address_type"]');
+    const newForm = document.getElementById('new-address-form');
+    
+    if (!newForm) return;
+    
+    radios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'new') {
+                newForm.style.display = 'block';
+            } else {
+                newForm.style.display = 'none';
+            }
+        });
+    });
+}
+
+// ===== SETUP PAYMENT METHODS =====
+function setupPaymentMethods() {
+    const radios = document.querySelectorAll('input[name="phuong_thuc_thanh_toan"]');
+    
+    radios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Remove active styling
+            document.querySelectorAll('.form-check .card').forEach(card => {
+                card.classList.remove('border-primary', 'bg-light');
+            });
+            
+            // Add active styling
+            if (this.checked) {
+                const card = this.closest('.form-check').querySelector('.card');
+                if (card) {
+                    card.classList.add('border-primary', 'bg-light');
+                }
+            }
+        });
+    });
+}
+
+// ===== INITIALIZE PAGE =====
+function initializePage() {
+    console.log('🎬 Initializing checkout page...');
+    
+    // Setup order button
+    const orderBtn = document.getElementById('place-order-btn');
+    if (orderBtn) {
+        orderBtn.addEventListener('click', processOrder);
+        console.log('✅ Order button connected');
+    } else {
+        console.error('❌ Order button not found!');
+    }
+    
+    // Setup other features
+    setupAddressSelection();
+    setupPaymentMethods();
+    
+    // Initialize payment method styling
+    const checkedPayment = document.querySelector('input[name="phuong_thuc_thanh_toan"]:checked');
+    if (checkedPayment) {
+        checkedPayment.dispatchEvent(new Event('change'));
+    }
+    
+    console.log('🎉 Checkout page ready!');
+}
+
+// ===== WAIT FOR DOM =====
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializePage);
+} else {
+    initializePage();
+}
+
+console.log('📄 Checkout script loaded');
+</script>

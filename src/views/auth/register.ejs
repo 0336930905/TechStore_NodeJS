@@ -1,0 +1,336 @@
+<!-- Auth Header -->
+<section class="py-5">
+    <div class="container text-center">
+        <h1 class="mb-2">Đăng ký tài khoản</h1>
+        <p class="text-muted">Tạo tài khoản mới tại Fashion Store</p>
+    </div>
+</section>
+
+<!-- Register Form -->
+<section class="py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <h2 class="h4 mb-2">Thông tin đăng ký</h2>
+                            <p class="text-muted small">Vui lòng điền đầy đủ thông tin bên dưới</p>
+                        </div>
+
+                        <% if (error) { %>
+                            <div class="alert alert-danger" role="alert">
+                                <%= error %>
+                            </div>
+                        <% } %>
+                        
+                        <% if (success) { %>
+                            <div class="alert alert-success" role="alert">
+                                <%= success %>
+                            </div>
+                        <% } %>
+
+                        <form method="POST" action="/auth/register" id="registerForm">
+                            <!-- Họ tên -->
+                            <div class="mb-3">
+                                <label for="ho_ten" class="form-label">
+                                    Họ tên <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    class="form-control"
+                                    id="ho_ten" 
+                                    name="ho_ten" 
+                                    required
+                                    placeholder="Nhập họ tên của bạn"
+                                >
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="email" 
+                                    class="form-control"
+                                    id="email" 
+                                    name="email" 
+                                    required
+                                    placeholder="Nhập email của bạn"
+                                >
+                                <div class="form-text">
+                                    Email này sẽ được dùng để đăng nhập và nhận thông báo
+                                </div>
+                            </div>
+
+                            <!-- Số điện thoại -->
+                            <div class="mb-3">
+                                <label for="so_dien_thoai" class="form-label">
+                                    Số điện thoại
+                                </label>
+                                <input 
+                                    type="tel" 
+                                    class="form-control"
+                                    id="so_dien_thoai" 
+                                    name="so_dien_thoai" 
+                                    placeholder="Nhập số điện thoại (tùy chọn)"
+                                    pattern="[0-9]{10,11}"
+                                >
+                                <div class="form-text">
+                                    Số điện thoại để liên hệ khi cần thiết
+                                </div>
+                            </div>
+
+                            <!-- Mật khẩu -->
+                            <div class="mb-3">
+                                <label for="mat_khau" class="form-label">
+                                    Mật khẩu <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input 
+                                        type="password" 
+                                        class="form-control"
+                                        id="mat_khau" 
+                                        name="mat_khau" 
+                                        required
+                                        placeholder="Nhập mật khẩu (ít nhất 6 ký tự)"
+                                    >
+                                    <button 
+                                        class="btn btn-outline-secondary" 
+                                        type="button" 
+                                        onclick="togglePassword('mat_khau')"
+                                        title="Hiện/Ẩn mật khẩu"
+                                    >
+                                        <i class="bi bi-eye" id="toggleIcon1"></i>
+                                    </button>
+                                </div>
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" role="progressbar" id="passwordStrength" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Xác nhận mật khẩu -->
+                            <div class="mb-4">
+                                <label for="xac_nhan_mat_khau" class="form-label">
+                                    Xác nhận mật khẩu <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input 
+                                        type="password" 
+                                        class="form-control"
+                                        id="xac_nhan_mat_khau" 
+                                        name="xac_nhan_mat_khau" 
+                                        required
+                                        placeholder="Nhập lại mật khẩu"
+                                    >
+                                    <button 
+                                        class="btn btn-outline-secondary" 
+                                        type="button" 
+                                        onclick="togglePassword('xac_nhan_mat_khau')"
+                                        title="Hiện/Ẩn mật khẩu"
+                                    >
+                                        <i class="bi bi-eye" id="toggleIcon2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Điều khoản và điều kiện -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="agree_terms" id="agree_terms" required>
+                                    <label class="form-check-label" for="agree_terms">
+                                        Tôi đồng ý với <a href="/terms">Điều khoản sử dụng</a> và 
+                                        <a href="/privacy">Chính sách bảo mật</a> của Fashion Store
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button 
+                                type="submit" 
+                                class="btn btn-primary w-100 py-2 mb-3"
+                            >
+                                Đăng ký ngay
+                            </button>
+
+                            <!-- Login Link -->
+                            <div class="text-center pt-3 border-top">
+                                <p class="text-muted small mb-2">
+                                    Đã có tài khoản?
+                                </p>
+                                <a href="/auth/login" class="btn btn-outline-secondary">
+                                    Đăng nhập
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Benefits -->
+                <div class="mt-4">
+                    <div class="row row-cols-2 row-cols-md-4 g-4 text-center">
+                        <div class="col">
+                            <div class="card h-100 border-0">
+                                <div class="card-body">
+                                    <div class="display-5 mb-2">🎁</div>
+                                    <h5 class="card-title h6">Ưu đãi độc quyền</h5>
+                                    <p class="card-text small text-muted">Giảm 10% đơn hàng đầu tiên</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card h-100 border-0">
+                                <div class="card-body">
+                                    <div class="display-5 mb-2">🚚</div>
+                                    <h5 class="card-title h6">Miễn phí vận chuyển</h5>
+                                    <p class="card-text small text-muted">Cho đơn từ 500k</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card h-100 border-0">
+                                <div class="card-body">
+                                    <div class="display-5 mb-2">⭐</div>
+                                    <h5 class="card-title h6">Tích điểm thưởng</h5>
+                                    <p class="card-text small text-muted">Đổi quà hấp dẫn</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="card h-100 border-0">
+                                <div class="card-body">
+                                    <div class="display-5 mb-2">🔄</div>
+                                    <h5 class="card-title h6">Đổi trả dễ dàng</h5>
+                                    <p class="card-text small text-muted">Trong 30 ngày</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const toggleIcon = document.getElementById(inputId === 'mat_khau' ? 'toggleIcon1' : 'toggleIcon2');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        toggleIcon.classList.remove('bi-eye');
+        toggleIcon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        toggleIcon.classList.remove('bi-eye-slash');
+        toggleIcon.classList.add('bi-eye');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Đánh giá độ mạnh của mật khẩu
+    document.getElementById('mat_khau').addEventListener('input', function() {
+        const password = this.value;
+        const progressBar = document.getElementById('passwordStrength');
+        let strength = 0;
+        
+        // Độ dài
+        if (password.length >= 6) strength += 1;
+        if (password.length >= 10) strength += 1;
+        
+        // Có chữ số
+        if (/\d/.test(password)) strength += 1;
+        
+        // Có chữ hoa và chữ thường
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 1;
+        
+        // Có ký tự đặc biệt
+        if (/[^a-zA-Z0-9]/.test(password)) strength += 1;
+        
+        // Cập nhật thanh tiến trình
+        const percent = (strength / 5) * 100;
+        progressBar.style.width = percent + '%';
+        
+        // Đổi màu theo độ mạnh
+        if (percent <= 20) {
+            progressBar.className = 'progress-bar bg-danger';
+        } else if (percent <= 60) {
+            progressBar.className = 'progress-bar bg-warning';
+        } else {
+            progressBar.className = 'progress-bar bg-success';
+        }
+    });
+
+    // Form validation
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        const hoTen = document.getElementById('ho_ten').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('mat_khau').value;
+        const confirmPassword = document.getElementById('xac_nhan_mat_khau').value;
+        const agreeTerms = document.getElementById('agree_terms').checked;
+        
+        if (!hoTen || hoTen.length < 2) {
+            e.preventDefault();
+            alert('Vui lòng nhập họ tên đầy đủ (ít nhất 2 ký tự)');
+            document.getElementById('ho_ten').focus();
+            return;
+        }
+        
+        if (!email) {
+            e.preventDefault();
+            alert('Vui lòng nhập email');
+            document.getElementById('email').focus();
+            return;
+        }
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            alert('Email không hợp lệ');
+            document.getElementById('email').focus();
+            return;
+        }
+        
+        if (!password) {
+            e.preventDefault();
+            alert('Vui lòng nhập mật khẩu');
+            document.getElementById('mat_khau').focus();
+            return;
+        }
+        
+        if (password.length < 6) {
+            e.preventDefault();
+            alert('Mật khẩu phải có ít nhất 6 ký tự');
+            document.getElementById('mat_khau').focus();
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            alert('Mật khẩu xác nhận không khớp');
+            document.getElementById('xac_nhan_mat_khau').focus();
+            return;
+        }
+        
+        if (!agreeTerms) {
+            e.preventDefault();
+            alert('Vui lòng đồng ý với điều khoản sử dụng');
+            return;
+        }
+    });
+
+    // Auto focus on first input
+    document.getElementById('ho_ten').focus();
+    
+    // Auto hide alerts after 5 seconds
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            alert.style.opacity = '0';
+            setTimeout(() => alert.remove(), 300);
+        });
+    }, 5000);
+});
+</script>

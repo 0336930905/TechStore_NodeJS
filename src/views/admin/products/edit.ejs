@@ -1,0 +1,480 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/products"><i class="fas fa-box"></i> Sản phẩm</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-edit text-primary me-2"></i>
+                Chỉnh sửa sản phẩm
+            </h2>
+            <p class="text-muted mb-0">
+                Cập nhật thông tin sản phẩm: <strong class="text-primary"><%= product.ten_san_pham %></strong>
+            </p>
+        </div>
+        <a href="/admin/products" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <!-- Product Info & Edit Form -->
+    <div class="row">
+        <!-- Product Info Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Thông tin sản phẩm
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <!-- Product Image -->
+                    <div class="product-image-preview mb-3">
+                        <% if (product.hinh_anh && product.hinh_anh.length > 0) { %>
+                            <img src="<%= product.hinh_anh[0].duong_dan_hinh %>" 
+                                 alt="<%= product.ten_san_pham %>"
+                                 class="img-fluid rounded shadow"
+                                 style="width: 150px; height: 150px; object-fit: cover;">
+                        <% } else { %>
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center mx-auto" style="width: 150px; height: 150px;">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <h5 class="mb-1"><%= product.ten_san_pham %></h5>
+                    <p class="text-muted mb-3">ID: #<%= product.id %></p>
+                    
+                    <div class="row text-start">
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">Giá hiện tại:</small>
+                            <div class="fw-bold text-success">
+                                <i class="fas fa-money-bill me-1"></i>
+                                <%= product.gia.toLocaleString('vi-VN') %> VND
+                            </div>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">Danh mục:</small>
+                            <div>
+                                <% if (product.ten_danh_muc) { %>
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-folder me-1"></i><%= product.ten_danh_muc %>
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-minus me-1"></i>Chưa có
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">Tổng tồn kho:</small>
+                            <div class="fw-bold">
+                                <% 
+                                let totalStock = 0;
+                                if (typeof stockMap === 'object') {
+                                    totalStock = Object.values(stockMap).reduce((sum, stock) => sum + parseInt(stock || 0), 0);
+                                }
+                                %>
+                                <span class="badge bg-<%= totalStock > 0 ? 'success' : 'danger' %>">
+                                    <i class="fas fa-<%= totalStock > 0 ? 'check' : 'times' %> me-1"></i>
+                                    <%= totalStock %> sản phẩm
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-grid gap-2">
+                        <a href="/admin/product-images?product=<%= product.id %>" class="btn btn-outline-warning">
+                            <i class="fas fa-images me-2"></i>Quản lý hình ảnh
+                        </a>
+                        <a href="/admin/inventory?product=<%= product.id %>" class="btn btn-outline-success">
+                            <i class="fas fa-warehouse me-2"></i>Quản lý kho hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Cập nhật thông tin
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="alert alert-danger border-0 mb-4" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <%= error %>
+                        </div>
+                    <% } %>
+
+                    <form action="/admin/products/edit/<%= product.id %>" method="POST" class="needs-validation" novalidate>
+                        <div class="row">
+                            <!-- Tên sản phẩm -->
+                            <div class="col-md-6 mb-3">
+                                <label for="ten_san_pham" class="form-label fw-semibold">
+                                    <i class="fas fa-box text-muted me-2"></i>
+                                    Tên sản phẩm <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       id="ten_san_pham" 
+                                       name="ten_san_pham" 
+                                       value="<%= product.ten_san_pham %>" 
+                                       placeholder="Nhập tên sản phẩm"
+                                       required>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập tên sản phẩm
+                                </div>
+                            </div>
+
+                            <!-- Danh mục -->
+                            <div class="col-md-6 mb-3">
+                                <label for="id_danh_muc" class="form-label fw-semibold">
+                                    <i class="fas fa-folder text-muted me-2"></i>
+                                    Danh mục <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-select-lg" id="id_danh_muc" name="id_danh_muc" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <% categories.forEach(category => { %>
+                                        <option value="<%= category.id %>" <%= product.id_danh_muc == category.id ? 'selected' : '' %>>
+                                            <%= category.ten_danh_muc %>
+                                        </option>
+                                    <% }); %>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Vui lòng chọn danh mục
+                                </div>
+                            </div>
+
+                            <!-- Giá -->
+                            <div class="col-md-6 mb-3">
+                                <label for="gia" class="form-label fw-semibold">
+                                    <i class="fas fa-money-bill text-muted me-2"></i>
+                                    Giá bán <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="gia" 
+                                           name="gia" 
+                                           min="0" 
+                                           step="1000" 
+                                           value="<%= product.gia %>" 
+                                           required>
+                                    <span class="input-group-text">
+                                        <i class="fas fa-dong-sign"></i> VND
+                                    </span>
+                                </div>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Giá bán tối thiểu 1,000 VND
+                                </div>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập giá hợp lệ
+                                </div>
+                            </div>
+
+                            <!-- Mô tả -->
+                            <div class="col-12 mb-4">
+                                <label for="mo_ta" class="form-label fw-semibold">
+                                    <i class="fas fa-align-left text-muted me-2"></i>
+                                    Mô tả sản phẩm
+                                </label>
+                                <textarea class="form-control" 
+                                          id="mo_ta" 
+                                          name="mo_ta" 
+                                          rows="4" 
+                                          placeholder="Nhập mô tả chi tiết về sản phẩm..."><%= product.mo_ta || '' %></textarea>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Mô tả chi tiết sẽ giúp khách hàng hiểu rõ hơn về sản phẩm
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kích thước và tồn kho -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-expand-arrows-alt text-muted me-2"></i>
+                                Kích thước và tồn kho <span class="text-danger">*</span>
+                            </label>
+                            <div class="card bg-light border-0">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <% 
+                                        const selectedSizeIds = productSizes.map(size => size.id);
+                                        %>
+                                        <% allSizes.forEach(size => { %>
+                                            <div class="col-md-6 col-lg-4 mb-3">
+                                                <div class="size-item card h-100 <%= selectedSizeIds.includes(size.id) ? 'border-primary' : '' %>">
+                                                    <div class="card-body p-3">
+                                                        <div class="form-check mb-2">
+                                                            <input type="checkbox" 
+                                                                   id="size_<%= size.id %>" 
+                                                                   name="sizes" 
+                                                                   value="<%= size.id %>" 
+                                                                   class="form-check-input size-checkbox" 
+                                                                   <%= selectedSizeIds.includes(size.id) ? 'checked' : '' %>>
+                                                            <label for="size_<%= size.id %>" class="form-check-label fw-semibold">
+                                                                <i class="fas fa-ruler me-1"></i>
+                                                                <%= size.ten_kich_thuoc %>
+                                                            </label>
+                                                        </div>
+                                                        <div class="stock-input <%= selectedSizeIds.includes(size.id) ? '' : 'd-none' %>">
+                                                            <label for="stock_<%= size.id %>" class="form-label small text-muted">
+                                                                <i class="fas fa-warehouse me-1"></i>Số lượng tồn:
+                                                            </label>
+                                                            <input type="number" 
+                                                                   id="stock_<%= size.id %>" 
+                                                                   name="stock_<%= size.id %>" 
+                                                                   min="0" 
+                                                                   value="<%= stockMap[size.id] || 0 %>" 
+                                                                   class="form-control form-control-sm">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <% }); %>
+                                    </div>
+                                    <div class="alert alert-info border-0 mb-0" role="alert">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>Lưu ý:</strong> Chọn ít nhất một kích thước và nhập số lượng tồn kho tương ứng.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/admin/products" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>Cập nhật sản phẩm
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        outline: none;
+    }
+    
+    .required {
+        color: #ff5252;
+    }
+    
+    .form-actions {
+        margin-top: 30px;
+    }
+    
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+    }
+    
+    .alert-danger {
+        background-color: #ffe8e8;
+        color: #d32f2f;
+        border: 1px solid #ffcdd2;
+    }
+    
+    .size-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .size-item {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .size-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .size-item.border-primary {
+        border-color: #0d6efd !important;
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    
+    .stock-input {
+        margin-top: 10px;
+        padding-left: 22px;
+    }
+    
+    .form-control-sm {
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .product-image-preview img {
+        transition: transform 0.3s ease;
+    }
+
+    .product-image-preview img:hover {
+        transform: scale(1.05);
+    }
+
+    @media (max-width: 768px) {
+        .btn-lg {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    }
+</style>
+
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        
+        const forms = document.querySelectorAll('.needs-validation');
+        
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                // Check if at least one size is selected
+                const checkedSizes = document.querySelectorAll('.size-checkbox:checked');
+                if (checkedSizes.length === 0) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    alert('Vui lòng chọn ít nhất một kích thước cho sản phẩm');
+                    return;
+                }
+                
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+
+    // Size checkbox functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const sizeCheckboxes = document.querySelectorAll('.size-checkbox');
+        
+        sizeCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const sizeItem = this.closest('.size-item');
+                const stockInput = sizeItem.querySelector('.stock-input');
+                
+                if (this.checked) {
+                    stockInput.classList.remove('d-none');
+                    sizeItem.classList.add('border-primary');
+                    sizeItem.style.backgroundColor = 'rgba(13, 110, 253, 0.05)';
+                } else {
+                    stockInput.classList.add('d-none');
+                    sizeItem.classList.remove('border-primary');
+                    sizeItem.style.backgroundColor = '';
+                    // Reset stock value when unchecked
+                    stockInput.querySelector('input').value = 0;
+                }
+            });
+        });
+    });
+
+    // Price formatting
+    document.getElementById('gia').addEventListener('input', function() {
+        // Remove non-numeric characters except for the decimal point
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    // Auto-save functionality (optional)
+    let autoSaveInterval;
+    function startAutoSave() {
+        autoSaveInterval = setInterval(() => {
+            // Save form data to localStorage as backup
+            const formData = new FormData(document.querySelector('form'));
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            localStorage.setItem('product_edit_backup', JSON.stringify(data));
+            console.log('Form data auto-saved');
+        }, 30000); // Auto-save every 30 seconds
+    }
+
+    // Load auto-saved data on page load
+    window.addEventListener('load', function() {
+        const savedData = localStorage.getItem('product_edit_backup');
+        if (savedData && confirm('Có dữ liệu đã lưu tự động. Bạn có muốn khôi phục không?')) {
+            const data = JSON.parse(savedData);
+            Object.keys(data).forEach(key => {
+                const element = document.querySelector(`[name="${key}"]`);
+                if (element) {
+                    if (element.type === 'checkbox') {
+                        element.checked = data[key] === element.value;
+                    } else {
+                        element.value = data[key];
+                    }
+                }
+            });
+        }
+        startAutoSave();
+    });
+
+    // Clear auto-save data on successful submit
+    document.querySelector('form').addEventListener('submit', function() {
+        localStorage.removeItem('product_edit_backup');
+        clearInterval(autoSaveInterval);
+    });
+</script>

@@ -1,0 +1,415 @@
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/customer/dashboard" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/customer/orders" class="text-decoration-none">Đơn hàng của tôi</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chi tiết đơn hàng #<%= order.id %></li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-0">
+                                <i class="fas fa-receipt me-2"></i>
+                                Đơn hàng #<%= order.id %>
+                            </h3>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <% 
+                                let statusText, statusClass;
+                                switch(order.trang_thai) {
+                                    case 'pending':
+                                        statusText = 'Chờ xử lý';
+                                        statusClass = 'warning';
+                                        break;
+                                    case 'da_xac_nhan':
+                                        statusText = 'Đã xác nhận';
+                                        statusClass = 'info';
+                                        break;
+                                    case 'dang_giao':
+                                        statusText = 'Đang giao';
+                                        statusClass = 'primary';
+                                        break;
+                                    case 'da_giao':
+                                        statusText = 'Đã giao';
+                                        statusClass = 'success';
+                                        break;
+                                    case 'da_huy':
+                                    case 'cancelled':
+                                        statusText = 'Đã hủy';
+                                        statusClass = 'danger';
+                                        break;
+                                    default:
+                                        statusText = order.trang_thai;
+                                        statusClass = 'secondary';
+                                }
+                            %>
+                            <span class="badge bg-<%= statusClass %> fs-6 px-3 py-2">
+                                <%= statusText %>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Information -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Thông tin đơn hàng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Mã đơn hàng</small>
+                                <span class="fw-bold">#<%= order.id %></span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Ngày đặt</small>
+                                <span class="fw-bold"><%= new Date(order.ngay_dat).toLocaleString('vi-VN') %></span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Phương thức thanh toán</small>
+                                <span class="fw-bold">
+                                    <% if (order.phuong_thuc_thanh_toan === 'cod') { %>
+                                        <i class="fas fa-money-bill-wave text-success me-1"></i>
+                                        Thanh toán khi nhận hàng (COD)
+                                    <% } else if (order.phuong_thuc_thanh_toan === 'bank_transfer') { %>
+                                        <i class="fas fa-university text-primary me-1"></i>
+                                        Chuyển khoản ngân hàng
+                                    <% } else { %>
+                                        <%= order.phuong_thuc_thanh_toan %>
+                                    <% } %>
+                                </span>
+                            </div>
+                        </div>
+                        <% if (order.ghi_chu) { %>
+                        <div class="col-12">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Ghi chú</small>
+                                <span class="fw-bold"><%= order.ghi_chu %></span>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delivery Information -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shipping-fast me-2"></i>Thông tin giao hàng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Người nhận</small>
+                                <span class="fw-bold"><%= order.ho_ten %></span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Số điện thoại</small>
+                                <span class="fw-bold"><%= order.so_dien_thoai %></span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Địa chỉ</small>
+                                <span class="fw-bold"><%= order.dia_chi %></span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Phí vận chuyển</small>
+                                <span class="fw-bold text-success">
+                                    <%= Math.round(order.phi_van_chuyen || 0).toLocaleString('vi-VN') %>₫
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>Chi tiết sản phẩm
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">Kích thước</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% let subtotal = 0; %>
+                                <% orderDetails.forEach(item => { %>
+                                    <% 
+                                        const itemTotal = item.so_luong * item.gia;
+                                        subtotal += itemTotal;
+                                    %>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="me-3">
+                                                    <% if (item.hinh_anh) { %>
+                                                        <img src="<%= item.hinh_anh %>" alt="<%= item.ten_san_pham %>" 
+                                                             class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                                    <% } else { %>
+                                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                                             style="width: 50px; height: 50px;">
+                                                            <i class="fas fa-image text-muted"></i>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1"><%= item.ten_san_pham %></h6>
+                                                    <small class="text-muted">SKU: SP<%= item.id_san_pham %></small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <% if (item.ten_kich_thuoc) { %>
+                                                <span class="badge bg-secondary"><%= item.ten_kich_thuoc %></span>
+                                            <% } else { %>
+                                                <span class="text-muted">-</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="fw-semibold"><%= item.so_luong %></span>
+                                        </td>
+                                        <td class="text-end">
+                                            <%= Math.round(item.gia).toLocaleString('vi-VN') %>₫
+                                        </td>
+                                        <td class="text-end fw-semibold">
+                                            <%= Math.round(itemTotal).toLocaleString('vi-VN') %>₫
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions and Summary -->
+    <div class="row mt-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <% if (order.trang_thai === 'pending') { %>
+                            <button class="btn btn-danger" onclick="cancelOrder('<%= order.id %>')">
+                                <i class="fas fa-times me-1"></i>Hủy đơn hàng
+                            </button>
+                        <% } %>
+                        
+                        <% if (order.trang_thai === 'da_giao') { %>
+                            <a href="/customer/reviews/<%= order.id %>" class="btn btn-warning">
+                                <i class="fas fa-star me-1"></i>Đánh giá sản phẩm
+                            </a>
+                        <% } %>
+                        
+                        <a href="/customer/orders" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Quay lại danh sách
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calculator me-2"></i>Tổng kết
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-8">
+                            <span>Tạm tính:</span>
+                        </div>
+                        <div class="col-4 text-end">
+                            <span><%= Math.round(subtotal).toLocaleString('vi-VN') %>₫</span>
+                        </div>
+                        <div class="col-8">
+                            <span>Phí vận chuyển:</span>
+                        </div>
+                        <div class="col-4 text-end">
+                            <span><%= Math.round(order.phi_van_chuyen || 0).toLocaleString('vi-VN') %>₫</span>
+                        </div>
+                        <div class="col-12">
+                            <hr class="my-2">
+                        </div>
+                        <div class="col-8">
+                            <strong>Tổng cộng:</strong>
+                        </div>
+                        <div class="col-4 text-end">
+                            <strong class="text-primary fs-5">
+                                <%= Math.round(order.tong_tien).toLocaleString('vi-VN') %>₫
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Order Modal -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    Xác nhận hủy đơn hàng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn hủy đơn hàng #<%= order.id %> không?</p>
+                <p class="text-muted">Lưu ý: Một khi đã hủy, bạn sẽ không thể hoàn tác thao tác này.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Không
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmCancelBtn">
+                    <i class="fas fa-check me-1"></i>Có, hủy đơn hàng
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function cancelOrder(orderId) {
+    const modal = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
+    modal.show();
+    
+    document.getElementById('confirmCancelBtn').onclick = function() {
+        const btn = this;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Đang hủy...';
+        btn.disabled = true;
+        
+        fetch(`/customer/orders/${orderId}/cancel`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert('success', data.message);
+                setTimeout(() => {
+                    window.location.href = '/customer/orders';
+                }, 1500);
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Lỗi:', error);
+            showAlert('danger', 'Có lỗi xảy ra khi hủy đơn hàng.');
+        })
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            modal.hide();
+        });
+    };
+}
+
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+.table td {
+    vertical-align: middle;
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    
+    .d-flex.gap-2 {
+        flex-direction: column;
+    }
+}
+</style>

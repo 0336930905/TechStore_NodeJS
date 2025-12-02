@@ -1,0 +1,498 @@
+<<!-- Main Content -->
+<div class="main-content">
+    <div class="container py-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/" class="text-decoration-none">
+                        <i class="fas fa-home"></i> Trang chủ
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <i class="fas fa-user-circle"></i> Tài khoản của tôi
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Welcome Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-primary text-white shadow-sm">
+                    <div class="card-body py-3">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <i class="fas fa-user-circle fa-3x opacity-75"></i>
+                            </div>
+                            <div class="col">
+                                <h2 class="h3 mb-1">Xin chào, <%= user.ho_ten %>!</h2>
+                                <p class="mb-0 opacity-75">Quản lý tài khoản và đơn hàng của bạn</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                             style="width: 50px; height: 50px;">
+                            <i class="fas fa-map-marker-alt text-primary"></i>
+                        </div>
+                        <h4 class="h5 mb-1" id="addressCount">-</h4>
+                        <p class="text-muted mb-0 small">Địa chỉ</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                             style="width: 50px; height: 50px;">
+                            <i class="fas fa-shopping-bag text-success"></i>
+                        </div>
+                        <h4 class="h5 mb-1" id="orderCount">-</h4>
+                        <p class="text-muted mb-0 small">Đơn hàng</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                             style="width: 50px; height: 50px;">
+                            <i class="fas fa-heart text-danger"></i>
+                        </div>
+                        <h4 class="h5 mb-1" id="favoritesCount">-</h4>
+                        <p class="text-muted mb-0 small">Yêu thích</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                             style="width: 50px; height: 50px;">
+                            <i class="fas fa-shopping-cart text-warning"></i>
+                        </div>
+                        <h4 class="h5 mb-1" id="cartCount">-</h4>
+                        <p class="text-muted mb-0 small">Giỏ hàng</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Actions -->
+        <div class="row g-3">
+            <!-- Thông tin cá nhân -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-user-edit text-primary"></i>
+                            </div>
+                            <h5 class="card-title mb-0">Thông tin cá nhân</h5>
+                        </div>
+                        <p class="card-text text-muted small">Quản lý thông tin tài khoản và đổi mật khẩu</p>
+                        <a href="/customer/profile" class="btn btn-primary btn-sm">
+                            <i class="fas fa-arrow-right me-1"></i>
+                            Chỉnh sửa
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Địa chỉ giao hàng -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-map-marker-alt text-info"></i>
+                            </div>
+                            <h5 class="card-title mb-0">Địa chỉ giao hàng</h5>
+                        </div>
+                        <p class="card-text text-muted small">Quản lý địa chỉ nhận hàng của bạn</p>
+                        <div class="d-flex gap-2">
+                            <a href="/customer/addresses" class="btn btn-info btn-sm">
+                                <i class="fas fa-cog me-1"></i>
+                                Quản lý
+                            </a>
+                            <a href="/customer/addresses/add" class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-plus me-1"></i>
+                                Thêm
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Đơn hàng -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-shopping-bag text-success"></i>
+                            </div>
+                            <h5 class="card-title mb-0">Đơn hàng của tôi</h5>
+                        </div>
+                        <p class="card-text text-muted small">Theo dõi trạng thái đơn hàng và lịch sử mua hàng</p>
+                        <a href="/customer/orders" class="btn btn-success btn-sm">
+                            <i class="fas fa-list me-1"></i>
+                            Xem đơn hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Giỏ hàng -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-shopping-cart text-warning"></i>
+                            </div>
+                            <h5 class="card-title mb-0">Giỏ hàng</h5>
+                        </div>
+                        <p class="card-text text-muted small">Xem và chỉnh sửa sản phẩm trong giỏ hàng</p>
+                        <a href="/customer/cart" class="btn btn-warning btn-sm">
+                            <i class="fas fa-eye me-1"></i>
+                            Xem giỏ hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sản phẩm yêu thích -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-heart text-danger"></i>
+                            </div>
+                            <h5 class="card-title mb-0">Sản phẩm yêu thích</h5>
+                        </div>
+                        <p class="card-text text-muted small">Danh sách sản phẩm bạn đã lưu để mua sau</p>
+                        <a href="/customer/favorites" class="btn btn-danger btn-sm">
+                            <i class="fas fa-star me-1"></i>
+                            Xem danh sách
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Đăng xuất -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 shadow-sm border-danger">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-sign-out-alt text-danger"></i>
+                            </div>
+                            <h5 class="card-title mb-0">Đăng xuất</h5>
+                        </div>
+                        <p class="card-text text-muted small">Thoát khỏi tài khoản hiện tại</p>
+                        <a href="/auth/logout" class="btn btn-outline-danger btn-sm" 
+                           onclick="return confirm('Bạn có chắc chắn muốn đăng xuất?')">
+                            <i class="fas fa-power-off me-1"></i>
+                            Đăng xuất
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Main Styles */
+.main-content {
+    flex: 1;
+    padding: 20px 0;
+    background: #f8f9fa;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+.breadcrumb a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb span {
+    color: #6c757d;
+}
+
+/* Welcome Section */
+.welcome-section {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 40px;
+    color: white;
+    box-shadow: 0 4px 20px rgba(0,123,255,0.3);
+}
+
+.welcome-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.welcome-avatar {
+    font-size: 4rem;
+    opacity: 0.9;
+}
+
+.welcome-text h1 {
+    font-size: 2.5rem;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.welcome-text p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.dashboard-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 3px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+.dashboard-card.logout-card {
+    border-color: #dc3545;
+    background: linear-gradient(135deg, #fff5f5, #fff);
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    color: #007bff;
+    margin-bottom: 15px;
+}
+
+.logout-card .card-icon {
+    color: #dc3545;
+}
+
+.card-content h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.card-content p {
+    color: #666;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+/* Quick Stats */
+.quick-stats h3 {
+    color: #333;
+    font-weight: 600;
+}
+
+.quick-stats h3 i {
+    color: #007bff;
+    margin-right: 8px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.stat-icon {
+    font-size: 2rem;
+    color: #007bff;
+    background: #e3f2fd;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-info h4 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 5px 0;
+}
+
+.stat-info p {
+    color: #666;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .welcome-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .welcome-text h1 {
+        font-size: 2rem;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .dashboard-card {
+        padding: 20px;
+    }
+
+    .card-content h3 {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container {
+        padding: 0 15px;
+    }
+
+    .welcome-section {
+        padding: 20px;
+    }
+
+    .welcome-avatar {
+        font-size: 3rem;
+    }
+
+    .welcome-text h1 {
+        font-size: 1.5rem;
+    }
+
+    .stat-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+// Load dashboard stats
+document.addEventListener('DOMContentLoaded', async function() {
+    try {
+        // Load address count
+        const addressResponse = await fetch('/customer/api/addresses');
+        if (addressResponse.ok) {
+            const addressResult = await addressResponse.json();
+            if (addressResult.success) {
+                document.getElementById('addressCount').textContent = addressResult.addresses.length;
+            }
+        }
+
+        // Load favorites count
+        const favoritesResponse = await fetch('/api/favorites/count');
+        if (favoritesResponse.ok) {
+            const favoritesResult = await favoritesResponse.json();
+            if (favoritesResult.success) {
+                document.getElementById('favoritesCount').textContent = favoritesResult.count;
+            }
+        }
+
+        // Load cart count
+        const cartResponse = await fetch('/customer/cart/count');
+        if (cartResponse.ok) {
+            const cartResult = await cartResponse.json();
+            if (cartResult.success) {
+                document.getElementById('cartCount').textContent = cartResult.count;
+            }
+        }
+
+        // Load order count
+        const orderResponse = await fetch('/customer/orders/count');
+        if (orderResponse.ok) {
+            const orderResult = await orderResponse.json();
+            if (orderResult.success) {
+                document.getElementById('orderCount').textContent = orderResult.count;
+            }
+        }
+
+    } catch (error) {
+        console.error('Load dashboard stats error:', error);
+        // Set default values on error
+        document.getElementById('addressCount').textContent = '0';
+        document.getElementById('favoritesCount').textContent = '0';
+        document.getElementById('cartCount').textContent = '0';
+        document.getElementById('orderCount').textContent = '0';
+    }
+});
+</script>

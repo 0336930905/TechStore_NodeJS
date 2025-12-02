@@ -1,0 +1,540 @@
+<!-- Main Content -->
+<div class="main-content">
+    <div class="container py-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/" class="text-decoration-none">
+                        <i class="fas fa-home"></i> Trang chủ
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/customer/dashboard" class="text-decoration-none">
+                        <i class="fas fa-user-circle"></i> Tài khoản
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="/customer/reviews" class="text-decoration-none">
+                        <i class="fas fa-star"></i> Đánh giá của tôi
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <%= isEdit ? 'Chỉnh sửa đánh giá' : 'Đánh giá sản phẩm' %>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="text-center">
+                    <h1 class="h3 fw-bold text-primary mb-2">
+                        <i class="fas fa-star text-warning me-2"></i>
+                        <%= isEdit ? 'Chỉnh sửa đánh giá' : 'Đánh giá sản phẩm' %>
+                    </h1>
+                    <p class="text-muted">
+                        <%= isEdit ? 'Cập nhật đánh giá của bạn' : 'Chia sẻ trải nghiệm về sản phẩm' %>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review Form -->
+        <div class="row g-4">
+            <!-- Product Info -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        <img src="<%= product.hinh_chinh || '/images/placeholder.jpg' %>" 
+                             alt="<%= product.ten_san_pham %>" 
+                             class="img-fluid rounded mb-3"
+                             style="max-width: 200px; height: 200px; object-fit: cover;">
+                        
+                        <h5 class="card-title mb-2"><%= product.ten_san_pham %></h5>
+                        
+                        <p class="text-primary fw-bold mb-3">
+                            <%= new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(product.gia) %>
+                        </p>
+                        
+                        <a href="/product/<%= product.id %>" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>
+                            Xem chi tiết
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Stats - THÊM SECTION THỐNG KÊ ĐÁNH GIÁ -->
+            <% if (reviewStats && reviewStats.totalReviews > 0) { %>
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-header bg-secondary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Thống kê đánh giá
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3 text-center">
+                            <div class="h4 text-warning mb-1">
+                                <% if (reviewStats.averageRating) { %>
+                                    <%= parseFloat(reviewStats.averageRating).toFixed(1) %>/5
+                                <% } else { %>
+                                    0/5
+                                <% } %>
+                            </div>
+                            <div class="rating-stars mb-2">
+                                <% const avgRating = reviewStats.averageRating || 0; %>
+                                <% for(let i = 1; i <= 5; i++) { %>
+                                    <i class="fas fa-star <%= i <= Math.round(avgRating) ? 'text-warning' : 'text-muted' %>"></i>
+                                <% } %>
+                            </div>
+                            <small class="text-muted">
+                                Dựa trên <%= reviewStats.totalReviews %> đánh giá
+                            </small>
+                        </div>
+                        
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="border-end">
+                                    <div class="h5 text-success mb-0">
+                                        <%= reviewStats.positiveReviews || 0 %>
+                                    </div>
+                                    <small class="text-muted">Tích cực</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="h5 text-danger mb-0">
+                                    <%= reviewStats.negativeReviews || 0 %>
+                                </div>
+                                <small class="text-muted">Tiêu cực</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- Order Info - CẬP NHẬT ĐỂ HIỂN THỊ THÔNG TIN MUA HÀNG NẾU CÓ -->
+            <% if (orderInfo) { %>
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-receipt me-2"></i>
+                            Thông tin mua hàng
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-success py-2 mb-3">
+                            <small>
+                                <i class="fas fa-check-circle me-1"></i>
+                                Bạn đã mua sản phẩm này
+                            </small>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <small class="text-muted">Mã đơn hàng:</small>
+                            <div class="fw-bold">#DH<%= String(orderInfo.don_hang_id).padStart(6, '0') %></div>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <small class="text-muted">Ngày mua:</small>
+                            <div><%= new Date(orderInfo.ngay_dat).toLocaleDateString('vi-VN') %></div>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <small class="text-muted">Số lượng:</small>
+                            <div><%= orderInfo.so_luong %> sản phẩm</div>
+                        </div>
+                        
+                        <% if (orderInfo.ten_kich_thuoc) { %>
+                        <div class="mb-2">
+                            <small class="text-muted">Kích thước:</small>
+                            <div><span class="badge bg-secondary"><%= orderInfo.ten_kich_thuoc %></span></div>
+                        </div>
+                        <% } %>
+                        
+                        <div class="mb-2">
+                            <small class="text-muted">Giá mua:</small>
+                            <div class="fw-bold text-success">
+                                <%= Math.round(orderInfo.gia).toLocaleString('vi-VN') %>₫
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <small class="text-muted">Trạng thái:</small>
+                            <div>
+                                <span class="badge bg-success">
+                                    <%= orderInfo.trang_thai === 'da_giao' ? 'Đã giao hàng' : 'Hoàn thành' %>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } else { %>
+            <!-- Hiển thị thông báo chưa mua nhưng vẫn cho phép đánh giá -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Thông tin
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info py-2 mb-3">
+                            <small>
+                                <i class="fas fa-info-circle me-1"></i>
+                                Bạn chưa mua sản phẩm này nhưng vẫn có thể đánh giá
+                            </small>
+                        </div>
+                        
+                        <div class="text-center">
+                            <i class="fas fa-star text-warning mb-2" style="font-size: 2rem;"></i>
+                            <p class="text-muted small mb-3">
+                                Hãy chia sẻ ý kiến của bạn về sản phẩm này để giúp người khác có thêm thông tin tham khảo.
+                            </p>
+                            <a href="/product/<%= product.id %>" class="btn btn-primary btn-sm">
+                                <i class="fas fa-shopping-cart me-1"></i>
+                                Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- Form Section -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-edit me-2"></i>
+                            Viết đánh giá
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="reviewForm">
+                            <!-- Rating Section -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-star text-warning me-1"></i>
+                                        Đánh giá chất lượng <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="rating-input p-3 bg-light rounded">
+                                        <div class="text-center">
+                                            <div class="star-rating mb-2" id="starRating">
+                                                <span class="star" data-rating="1">★</span>
+                                                <span class="star" data-rating="2">★</span>
+                                                <span class="star" data-rating="3">★</span>
+                                                <span class="star" data-rating="4">★</span>
+                                                <span class="star" data-rating="5">★</span>
+                                            </div>
+                                            <div class="rating-text text-muted" id="ratingText">
+                                                Chọn số sao đánh giá
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="rating" name="diem" value="<%= existingReview ? existingReview.diem : '' %>" required>
+                                </div>
+                            </div>
+
+                            <!-- Comment Section -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <label for="comment" class="form-label fw-bold">
+                                        <i class="fas fa-comment me-1"></i>
+                                        Nhận xét chi tiết <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control" id="comment" name="binh_luan" 
+                                              rows="5" required minlength="10" maxlength="1000"
+                                              placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm này... (ít nhất 10 ký tự)"><%= existingReview ? existingReview.binh_luan : '' %></textarea>
+                                    <div class="form-text d-flex justify-content-between">
+                                        <span><span id="charCount">0</span>/1000 ký tự</span>
+                                        <span class="text-muted">Tối thiểu 10 ký tự</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Guidelines -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div class="alert alert-info">
+                                        <h6 class="mb-2">
+                                            <i class="fas fa-lightbulb me-1"></i>
+                                            Gợi ý để viết đánh giá tốt
+                                        </h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <ul class="mb-0 small">
+                                                    <li>Mô tả chính xác chất lượng sản phẩm</li>
+                                                    <li>Chia sẻ trải nghiệm sử dụng thực tế</li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <ul class="mb-0 small">
+                                                    <li>Đề cập đến ưu điểm và nhược điểm</li>
+                                                    <li>Tránh nội dung không phù hợp</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                                            <i class="fas fa-save me-1"></i>
+                                            <%= isEdit ? 'Cập nhật đánh giá' : 'Gửi đánh giá' %>
+                                        </button>
+                                        <a href="/customer/reviews" class="btn btn-secondary">
+                                            <i class="fas fa-arrow-left me-1"></i>
+                                            Quay lại
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Star Rating */
+.star-rating {
+    font-size: 2rem;
+    user-select: none;
+}
+
+.star {
+    cursor: pointer;
+    color: #ddd;
+    transition: color 0.2s ease, transform 0.2s ease;
+    margin: 0 2px;
+}
+
+.star:hover {
+    transform: scale(1.1);
+}
+
+.star.active {
+    color: #ffc107;
+}
+
+.star.hover {
+    color: #ffc107;
+}
+
+.rating-input.active {
+    border: 2px solid #ffc107;
+    background-color: #fff9c4 !important;
+}
+
+.rating-text {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* Form Elements */
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Character Counter */
+#charCount {
+    font-weight: 600;
+    color: #007bff;
+}
+
+/* Loading State */
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .d-flex.gap-2 {
+        flex-direction: column;
+    }
+    
+    .d-flex.gap-2 .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    .star-rating {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stars = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('rating');
+    const ratingText = document.getElementById('ratingText');
+    const ratingContainer = document.querySelector('.rating-input');
+    const commentTextarea = document.getElementById('comment');
+    const charCount = document.getElementById('charCount');
+    const form = document.getElementById('reviewForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const ratingTexts = {
+        1: '1 sao - Rất không hài lòng',
+        2: '2 sao - Không hài lòng', 
+        3: '3 sao - Bình thường',
+        4: '4 sao - Hài lòng',
+        5: '5 sao - Rất hài lòng'
+    };
+
+    // Initialize existing rating if editing
+    <% if (existingReview && existingReview.diem) { %>
+    setRating(<%= existingReview.diem %>);
+    <% } %>
+
+    // Star rating functionality
+    stars.forEach(star => {
+        star.addEventListener('mouseover', function() {
+            const rating = parseInt(this.getAttribute('data-rating'));
+            highlightStars(rating);
+        });
+
+        star.addEventListener('mouseout', function() {
+            const currentRating = parseInt(ratingInput.value) || 0;
+            highlightStars(currentRating);
+        });
+
+        star.addEventListener('click', function() {
+            const rating = parseInt(this.getAttribute('data-rating'));
+            setRating(rating);
+        });
+    });
+
+    function highlightStars(rating) {
+        stars.forEach((star, index) => {
+            star.classList.toggle('hover', index < rating);
+        });
+    }
+
+    function setRating(rating) {
+        ratingInput.value = rating;
+        ratingText.textContent = ratingTexts[rating] || 'Chọn số sao đánh giá';
+        
+        stars.forEach((star, index) => {
+            star.classList.toggle('active', index < rating);
+        });
+
+        if (rating > 0) {
+            ratingContainer.classList.add('active');
+        } else {
+            ratingContainer.classList.remove('active');
+        }
+    }
+
+    // Character counter
+    function updateCharCount() {
+        const length = commentTextarea.value.length;
+        charCount.textContent = length;
+        
+        if (length > 900) {
+            charCount.style.color = '#dc3545';
+        } else if (length > 700) {
+            charCount.style.color = '#ffc107';
+        } else {
+            charCount.style.color = '#007bff';
+        }
+    }
+
+    commentTextarea.addEventListener('input', updateCharCount);
+    updateCharCount(); // Initialize
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const rating = parseInt(ratingInput.value);
+        const comment = commentTextarea.value.trim();
+
+        // Validation
+        if (!rating || rating < 1 || rating > 5) {
+            showNotification('Vui lòng chọn số sao đánh giá', 'error');
+            return;
+        }
+
+        if (!comment || comment.length < 10) {
+            showNotification('Nội dung đánh giá phải có ít nhất 10 ký tự', 'error');
+            return;
+        }
+
+        // Submit
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Đang gửi...';
+
+        const formData = {
+            diem: rating,
+            binh_luan: comment
+        };
+
+        fetch(`/customer/reviews/<%= product.id %>`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification(data.message, 'success');
+                setTimeout(() => {
+                    window.location.href = '/customer/reviews';
+                }, 1500);
+            } else {
+                throw new Error(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Submit review error:', error);
+            showNotification(error.message || 'Có lỗi xảy ra, vui lòng thử lại', 'error');
+            
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> <%= isEdit ? "Cập nhật đánh giá" : "Gửi đánh giá" %>';
+        });
+    });
+
+    // Show notification function
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} position-fixed`;
+        notification.style.cssText = `
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}-circle me-2"></i>
+            ${message}
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+});
+</script>

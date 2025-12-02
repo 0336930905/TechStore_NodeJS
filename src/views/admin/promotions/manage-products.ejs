@@ -1,0 +1,259 @@
+<div class="manage-promotion-products">
+    <a href="/admin/promotions/detail/<%= promotion.id %>" class="btn mb-4">
+        <i class="bi bi-arrow-left"></i> Quay lại chi tiết
+    </a>
+    
+    <h2 class="mb-4">Quản lý sản phẩm - <%= promotion.ten_khuyen_mai %></h2>
+    
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success mt-3">
+            <%= success %>
+        </div>
+    <% } %>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger mt-3">
+            <%= error %>
+        </div>
+    <% } %>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="current-products mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">Sản phẩm đã thêm (<%= selectedProducts.length %>)</h3>
+                    </div>
+                    <div class="card-body">
+                        <% if (selectedProducts && selectedProducts.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Tên sản phẩm</th>
+                                            <th>Giá gốc</th>
+                                            <th>Giá KM</th>
+                                            <th>Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% selectedProducts.forEach(product => { %>
+                                            <tr>
+                                                <td><%= product.id %></td>
+                                                <td><%= product.ten_san_pham %></td>
+                                                <td><%= product.gia.toLocaleString('vi-VN') %> ₫</td>
+                                                <td><%= product.gia_sau_khuyen_mai.toLocaleString('vi-VN') %> ₫</td>
+                                                <td>
+                                                    <a href="/admin/promotions/remove-product/<%= promotion.id %>/<%= product.id %>" 
+                                                       class="btn btn-sm btn-outline-danger" 
+                                                       onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này khỏi khuyến mãi?')">
+                                                        <i class="bi bi-trash"></i> Xóa
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="alert alert-info">
+                                Chưa có sản phẩm nào trong khuyến mãi này.
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="available-products mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">Sản phẩm có thể thêm (<%= availableProducts.length %>)</h3>
+                    </div>
+                    <div class="card-body">
+                        <% if (availableProducts && availableProducts.length > 0) { %>
+                            <form action="/admin/promotions/add-products/<%= promotion.id %>" method="POST">
+                                <div class="mb-3">
+                                    <input type="text" id="product-search" class="form-control" placeholder="Tìm kiếm sản phẩm...">
+                                </div>
+                                
+                                <div class="product-selection">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="select-all">
+                                        <label class="form-check-label" for="select-all">
+                                            <strong>Chọn tất cả</strong>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="product-list" style="max-height: 400px; overflow-y: auto;">
+                                        <% availableProducts.forEach(product => { %>
+                                            <div class="form-check product-item mb-2">
+                                                <input class="form-check-input product-checkbox" type="checkbox" name="product_ids[]" value="<%= product.id %>" id="product-<%= product.id %>">
+                                                <label class="form-check-label" for="product-<%= product.id %>">
+                                                    <span class="product-name"><%= product.ten_san_pham %></span>
+                                                    <span class="product-price"><%= product.gia.toLocaleString('vi-VN') %> ₫</span>
+                                                    <% if (product.ten_danh_muc) { %>
+                                                        <span class="product-category badge bg-info text-white"><%= product.ten_danh_muc %></span>
+                                                    <% } %>
+                                                </label>
+                                            </div>
+                                        <% }); %>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-plus-circle"></i> Thêm sản phẩm đã chọn
+                                    </button>
+                                </div>
+                            </form>
+                        <% } else { %>
+                            <div class="alert alert-info">
+                                Không có sản phẩm nào có thể thêm. Tất cả sản phẩm đã được thêm vào khuyến mãi này.
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Product search functionality
+        const searchInput = document.getElementById('product-search');
+        const productItems = document.querySelectorAll('.product-item');
+        
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                productItems.forEach(item => {
+                    const productName = item.querySelector('.product-name').textContent.toLowerCase();
+                    if (productName.includes(searchTerm)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Select all functionality
+        const selectAllCheckbox = document.getElementById('select-all');
+        const productCheckboxes = document.querySelectorAll('.product-checkbox');
+        
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('change', function() {
+                const isChecked = this.checked;
+                productCheckboxes.forEach(checkbox => {
+                    if (checkbox.closest('.product-item').style.display !== 'none') {
+                        checkbox.checked = isChecked;
+                    }
+                });
+                updateAddButton();
+            });
+        }
+        
+        // Update add button state
+        productCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateAddButton);
+        });
+        
+        function updateAddButton() {
+            const checkedBoxes = document.querySelectorAll('.product-checkbox:checked');
+            const addButton = document.querySelector('button[type="submit"]');
+            
+            if (addButton) {
+                if (checkedBoxes.length > 0) {
+                    addButton.disabled = false;
+                    addButton.textContent = `Thêm ${checkedBoxes.length} sản phẩm`;
+                } else {
+                    addButton.disabled = true;
+                    addButton.textContent = 'Thêm sản phẩm';
+                }
+            }
+        }
+        
+        // Initial button state
+        updateAddButton();
+    });
+</script>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .card-header {
+        background-color: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .card-body {
+        padding: 20px;
+    }
+    
+    .product-item {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+        transition: background-color 0.2s;
+    }
+    
+    .product-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .product-name {
+        display: block;
+        font-weight: 500;
+    }
+    
+    .product-price {
+        display: block;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .product-category {
+        font-size: 0.75rem;
+        padding: 3px 8px;
+        border-radius: 12px;
+    }
+    
+    .alert {
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .alert-success {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        border: 1px solid #c8e6c9;
+    }
+    
+    .alert-danger {
+        background-color: #ffe8e8;
+        color: #d32f2f;
+        border: 1px solid #ffcdd2;
+    }
+    
+    .alert-info {
+        background-color: #e3f2fd;
+        color: #0c63e4;
+        border: 1px solid #b3e5fc;
+    }
+    
+    .table-responsive {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+</style>

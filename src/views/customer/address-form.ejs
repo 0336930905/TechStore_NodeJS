@@ -1,0 +1,471 @@
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="/customer/dashboard">Tài khoản</a></li>
+        <li class="breadcrumb-item"><a href="/customer/addresses">Quản lý địa chỉ</a></li>
+        <li class="breadcrumb-item active"><%= isEdit ? 'Chỉnh sửa địa chỉ' : 'Thêm địa chỉ mới' %></li>
+    </ol>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-<%= isEdit ? 'edit' : 'plus' %>"></i>
+        <%= isEdit ? 'Chỉnh sửa địa chỉ' : 'Thêm địa chỉ mới' %>
+    </h1>
+    <p class="page-subtitle">
+        <%= isEdit ? 'Cập nhật thông tin địa chỉ giao hàng' : 'Thêm địa chỉ giao hàng mới' %>
+    </p>
+</div>
+
+<!-- Address Form -->
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-10">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Thông tin địa chỉ
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="<%= isEdit ? `/customer/addresses/${address.id}` : '/customer/addresses' %>" id="addressForm">
+                    <% if (isEdit) { %>
+                        <input type="hidden" name="_method" value="PUT">
+                    <% } %>
+
+                    <!-- Thông tin người nhận -->
+                    <div class="form-section mb-5">
+                        <h4 class="section-title">
+                            <i class="fas fa-user text-primary"></i>
+                            Thông tin người nhận
+                        </h4>
+                        <hr class="mb-4">
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input 
+                                        type="text" 
+                                        class="form-control"
+                                        id="ho_ten" 
+                                        name="ho_ten" 
+                                        value="<%= address ? address.ho_ten : '' %>"
+                                        placeholder="Nhập họ tên"
+                                        required
+                                    >
+                                    <label for="ho_ten">
+                                        <i class="fas fa-user"></i>
+                                        Họ tên <span class="text-danger">*</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input 
+                                        type="tel" 
+                                        class="form-control"
+                                        id="so_dien_thoai" 
+                                        name="so_dien_thoai" 
+                                        value="<%= address ? address.so_dien_thoai : '' %>"
+                                        placeholder="Nhập số điện thoại"
+                                        required
+                                    >
+                                    <label for="so_dien_thoai">
+                                        <i class="fas fa-phone"></i>
+                                        Số điện thoại <span class="text-danger">*</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Địa chỉ -->
+                    <div class="form-section mb-5">
+                        <h4 class="section-title">
+                            <i class="fas fa-map-marker-alt text-primary"></i>
+                            Địa chỉ giao hàng
+                        </h4>
+                        <hr class="mb-4">
+
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="tinh_thanh_pho" name="tinh_thanh_pho" required>
+                                        <option value="">Chọn Tỉnh/Thành phố</option>
+                                    </select>
+                                    <label for="tinh_thanh_pho">
+                                        <i class="fas fa-map"></i>
+                                        Tỉnh/Thành phố <span class="text-danger">*</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="quan_huyen" name="quan_huyen" required disabled>
+                                        <option value="">Chọn Quận/Huyện</option>
+                                    </select>
+                                    <label for="quan_huyen">
+                                        <i class="fas fa-building"></i>
+                                        Quận/Huyện <span class="text-danger">*</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="phuong_xa" name="phuong_xa" required disabled>
+                                        <option value="">Chọn Phường/Xã</option>
+                                    </select>
+                                    <label for="phuong_xa">
+                                        <i class="fas fa-home"></i>
+                                        Phường/Xã <span class="text-danger">*</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-8">
+                                <div class="form-floating">
+                                    <textarea 
+                                        class="form-control"
+                                        id="dia_chi_chi_tiet" 
+                                        name="dia_chi_chi_tiet" 
+                                        style="height: 100px"
+                                        placeholder="Nhập địa chỉ chi tiết"
+                                        required
+                                    ><%= address ? address.dia_chi_chi_tiet : '' %></textarea>
+                                    <label for="dia_chi_chi_tiet">
+                                        <i class="fas fa-map-pin"></i>
+                                        Địa chỉ chi tiết <span class="text-danger">*</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input 
+                                        type="text" 
+                                        class="form-control"
+                                        id="ma_buu_dien" 
+                                        name="ma_buu_dien" 
+                                        value="<%= address ? address.ma_buu_dien || '' : '' %>"
+                                        placeholder="Nhập mã bưu điện"
+                                    >
+                                    <label for="ma_buu_dien">
+                                        <i class="fas fa-mail-bulk"></i>
+                                        Mã bưu điện
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin bổ sung -->
+                    <div class="form-section mb-5">
+                        <h4 class="section-title">
+                            <i class="fas fa-cog text-primary"></i>
+                            Thông tin bổ sung
+                        </h4>
+                        <hr class="mb-4">
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="loai_dia_chi" name="loai_dia_chi">
+                                        <option value="nha_rieng" <%= address && address.loai_dia_chi === 'nha_rieng' ? 'selected' : '' %>>Nhà riêng</option>
+                                        <option value="cong_ty" <%= address && address.loai_dia_chi === 'cong_ty' ? 'selected' : '' %>>Công ty</option>
+                                        <option value="khac" <%= address && address.loai_dia_chi === 'khac' ? 'selected' : '' %>>Khác</option>
+                                    </select>
+                                    <label for="loai_dia_chi">
+                                        <i class="fas fa-tag"></i>
+                                        Loại địa chỉ
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mt-4">
+                                    <input 
+                                        class="form-check-input" 
+                                        type="checkbox" 
+                                        id="la_dia_chi_mac_dinh" 
+                                        name="la_dia_chi_mac_dinh"
+                                        <%= address && address.la_dia_chi_mac_dinh ? 'checked' : '' %>
+                                    >
+                                    <label class="form-check-label" for="la_dia_chi_mac_dinh">
+                                        <i class="fas fa-star text-warning"></i>
+                                        Đặt làm địa chỉ mặc định
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="form-floating">
+                                <textarea 
+                                    class="form-control"
+                                    id="ghi_chu" 
+                                    name="ghi_chu" 
+                                    style="height: 80px"
+                                    placeholder="Nhập ghi chú"
+                                ><%= address ? address.ghi_chu || '' : '' %></textarea>
+                                <label for="ghi_chu">
+                                    <i class="fas fa-sticky-note"></i>
+                                    Ghi chú
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <div class="d-flex gap-3 justify-content-end">
+                            <a href="/customer/addresses" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i>
+                                Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i>
+                                <%= isEdit ? 'Cập nhật địa chỉ' : 'Thêm địa chỉ' %>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <h6>Đang xử lý...</h6>
+                <p class="text-muted mb-0">Vui lòng chờ</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Additional styles for address form */
+.form-section {
+    position: relative;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.section-title i {
+    font-size: 1.1rem;
+}
+
+.form-floating > label {
+    font-weight: 500;
+    color: var(--gray-600);
+}
+
+.form-floating > label i {
+    margin-right: 0.5rem;
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-select ~ label {
+    color: var(--primary-color);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.form-check-label {
+    font-weight: 500;
+    color: var(--gray-700);
+}
+
+.form-actions {
+    padding-top: 2rem;
+    border-top: 2px solid var(--gray-200);
+}
+
+@media (max-width: 768px) {
+    .form-actions .d-flex {
+        flex-direction: column;
+    }
+    
+    .form-actions .btn {
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+// Show loading modal
+function showLoading() {
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    loadingModal.show();
+}
+
+// Hide loading modal
+function hideLoading() {
+    const loadingModal = bootstrap.Modal.getInstance(document.getElementById('loadingModal'));
+    if (loadingModal) {
+        loadingModal.hide();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load Vietnam administrative divisions
+    fetch('https://raw.githubusercontent.com/kenzouno1/DiaGioiHanhChinhVN/master/data.json')
+        .then(response => response.json())
+        .then(data => {
+            const tinhSelect = document.getElementById('tinh_thanh_pho');
+            const huyenSelect = document.getElementById('quan_huyen');
+            const xaSelect = document.getElementById('phuong_xa');
+
+            // Load provinces
+            data.forEach(tinh => {
+                const option = document.createElement('option');
+                option.value = tinh.Name;
+                option.textContent = tinh.Name;
+                if ('<%= address ? address.tinh_thanh_pho : "" %>' === tinh.Name) {
+                    option.selected = true;
+                }
+                tinhSelect.appendChild(option);
+            });
+
+            // Handle province selection
+            tinhSelect.addEventListener('change', function() {
+                const selectedTinh = data.find(tinh => tinh.Name === this.value);
+                
+                huyenSelect.innerHTML = '<option value="">Chọn Quận/Huyện</option>';
+                xaSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+                xaSelect.disabled = true;
+
+                if (selectedTinh) {
+                    huyenSelect.disabled = false;
+                    selectedTinh.Districts.forEach(huyen => {
+                        const option = document.createElement('option');
+                        option.value = huyen.Name;
+                        option.textContent = huyen.Name;
+                        huyenSelect.appendChild(option);
+                    });
+                } else {
+                    huyenSelect.disabled = true;
+                }
+            });
+
+            // Handle district selection
+            huyenSelect.addEventListener('change', function() {
+                const selectedTinh = data.find(tinh => tinh.Name === tinhSelect.value);
+                const selectedHuyen = selectedTinh?.Districts.find(huyen => huyen.Name === this.value);
+                
+                xaSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+
+                if (selectedHuyen) {
+                    xaSelect.disabled = false;
+                    selectedHuyen.Wards.forEach(xa => {
+                        const option = document.createElement('option');
+                        option.value = xa.Name;
+                        option.textContent = xa.Name;
+                        xaSelect.appendChild(option);
+                    });
+                } else {
+                    xaSelect.disabled = true;
+                }
+            });
+
+            // Load existing values for edit mode
+            if ('<%= address ? address.tinh_thanh_pho : "" %>') {
+                tinhSelect.dispatchEvent(new Event('change'));
+                setTimeout(() => {
+                    huyenSelect.value = '<%= address ? address.quan_huyen : "" %>';
+                    huyenSelect.dispatchEvent(new Event('change'));
+                    setTimeout(() => {
+                        xaSelect.value = '<%= address ? address.phuong_xa : "" %>';
+                    }, 100);
+                }, 100);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading administrative divisions:', error);
+            showNotification('Lỗi khi tải dữ liệu địa giới hành chính', 'error');
+        });
+
+    // Phone number formatting
+    const phoneInput = document.getElementById('so_dien_thoai');
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 11) {
+            value = value.substring(0, 11);
+        }
+        e.target.value = value;
+    });
+
+    // Form validation
+    document.getElementById('addressForm').addEventListener('submit', function(e) {
+        const hoTen = document.getElementById('ho_ten').value.trim();
+        const soDienThoai = document.getElementById('so_dien_thoai').value.trim();
+        const diaChiChiTiet = document.getElementById('dia_chi_chi_tiet').value.trim();
+        const tinhThanhPho = document.getElementById('tinh_thanh_pho').value;
+        const quanHuyen = document.getElementById('quan_huyen').value;
+        const phuongXa = document.getElementById('phuong_xa').value;
+
+        if (!hoTen || hoTen.length < 2) {
+            e.preventDefault();
+            showNotification('Vui lòng nhập họ tên đầy đủ (ít nhất 2 ký tự)', 'error');
+            document.getElementById('ho_ten').focus();
+            return;
+        }
+
+        if (!soDienThoai || !/^[0-9]{10,11}$/.test(soDienThoai)) {
+            e.preventDefault();
+            showNotification('Số điện thoại phải có 10-11 chữ số', 'error');
+            document.getElementById('so_dien_thoai').focus();
+            return;
+        }
+
+        if (!tinhThanhPho) {
+            e.preventDefault();
+            showNotification('Vui lòng chọn Tỉnh/Thành phố', 'error');
+            document.getElementById('tinh_thanh_pho').focus();
+            return;
+        }
+
+        if (!quanHuyen || quanHuyen.length < 2) {
+            e.preventDefault();
+            showNotification('Vui lòng nhập Quận/Huyện', 'error');
+            document.getElementById('quan_huyen').focus();
+            return;
+        }
+
+        if (!phuongXa || phuongXa.length < 2) {
+            e.preventDefault();
+            showNotification('Vui lòng nhập Phường/Xã', 'error');
+            document.getElementById('phuong_xa').focus();
+            return;
+        }
+
+        if (!diaChiChiTiet || diaChiChiTiet.length < 5) {
+            e.preventDefault();
+            showNotification('Vui lòng nhập địa chỉ chi tiết (ít nhất 5 ký tự)', 'error');
+            document.getElementById('dia_chi_chi_tiet').focus();
+            return;
+        }
+    });
+
+    // Auto focus first input
+    document.getElementById('ho_ten').focus();
+});
+</script>

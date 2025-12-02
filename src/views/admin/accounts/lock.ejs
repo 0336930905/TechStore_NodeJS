@@ -1,0 +1,274 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/accounts"><i class="fas fa-users"></i> Tài khoản</a></li>
+            <li class="breadcrumb-item"><a href="/admin/accounts/edit/<%= account.id %>"><i class="fas fa-edit"></i> Chỉnh sửa</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Khóa tài khoản</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-user-lock text-danger me-2"></i>
+                Khóa tài khoản
+            </h2>
+            <p class="text-muted mb-0">
+                Khóa tài khoản: <strong class="text-danger"><%= account.ho_ten %></strong>
+            </p>
+        </div>
+        <a href="/admin/accounts/edit/<%= account.id %>" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <!-- Account Info & Lock Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Account Info Card -->
+            <div class="card mb-4 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Thông tin tài khoản sẽ bị khóa
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <div class="avatar-lg bg-danger text-white rounded-circle d-flex align-items-center justify-content-center">
+                                <i class="fas fa-user fa-lg"></i>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <h5 class="mb-1"><%= account.ho_ten %></h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <small class="text-muted">Email:</small>
+                                    <div class="fw-bold">
+                                        <i class="fas fa-envelope me-2 text-primary"></i><%= account.email %>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted">Vai trò:</small>
+                                    <div>
+                                        <% if (account.vai_tro === 'quan_tri') { %>
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-user-shield me-1"></i>Quản trị viên
+                                            </span>
+                                        <% } else if (account.vai_tro === 'nhan_vien') { %>
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-user-tie me-1"></i>Nhân viên
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-user me-1"></i>Khách hàng
+                                            </span>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Warning Alert -->
+            <div class="alert alert-warning border-0 mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1">Cảnh báo quan trọng!</h5>
+                        <p class="mb-0">
+                            Sau khi khóa, tài khoản này sẽ không thể đăng nhập vào hệ thống. 
+                            Người dùng sẽ nhận được thông báo rằng tài khoản đã bị khóa.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lock Form -->
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-lock me-2"></i>
+                        Xác nhận khóa tài khoản
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form action="/admin/accounts/lock/<%= account.id %>" method="POST" class="needs-validation" novalidate>
+                        <!-- Lý do khóa -->
+                        <div class="mb-4">
+                            <label for="ly_do_khoa" class="form-label fw-semibold">
+                                <i class="fas fa-comment-alt text-muted me-2"></i>
+                                Lý do khóa tài khoản <span class="text-danger">*</span>
+                            </label>
+                            <textarea id="ly_do_khoa" 
+                                      name="ly_do_khoa" 
+                                      class="form-control form-control-lg" 
+                                      rows="4" 
+                                      placeholder="Nhập lý do khóa tài khoản (tối thiểu 10 ký tự)..."
+                                      minlength="10"
+                                      required></textarea>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Lý do này sẽ được ghi lại trong hệ thống và có thể hiển thị cho người dùng
+                            </div>
+                            <div class="invalid-feedback">
+                                Vui lòng nhập lý do khóa tài khoản (tối thiểu 10 ký tự)
+                            </div>
+                        </div>
+
+                        <!-- Common reasons -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-list me-2 text-muted"></i>
+                                Lý do thường gặp:
+                            </label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setReason('Vi phạm quy định sử dụng')">
+                                    Vi phạm quy định
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setReason('Tài khoản bị báo cáo spam')">
+                                    Spam
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setReason('Hoạt động đáng ngờ')">
+                                    Hoạt động đáng ngờ
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setReason('Yêu cầu từ người dùng')">
+                                    Yêu cầu từ người dùng
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setReason('Bảo trì hệ thống')">
+                                    Bảo trì hệ thống
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Checkbox -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       id="confirm_lock" 
+                                       name="confirm_lock" 
+                                       required>
+                                <label class="form-check-label fw-semibold" for="confirm_lock">
+                                    <i class="fas fa-check-square me-2 text-success"></i>
+                                    Tôi xác nhận muốn khóa tài khoản này và hiểu rằng người dùng sẽ không thể đăng nhập
+                                </label>
+                                <div class="invalid-feedback">
+                                    Vui lòng xác nhận trước khi khóa tài khoản
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/admin/accounts/edit/<%= account.id %>" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-times me-2"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-lock me-2"></i>Xác nhận khóa tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-lg {
+    width: 60px;
+    height: 60px;
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-check-input:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.btn-outline-secondary:hover {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .btn-lg {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .d-flex.flex-wrap.gap-2 {
+        flex-direction: column;
+    }
+    
+    .btn-sm {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+}
+</style>
+
+<script>
+// Set common reason
+function setReason(reason) {
+    document.getElementById('ly_do_khoa').value = reason;
+    document.getElementById('ly_do_khoa').focus();
+}
+
+// Form validation
+(function() {
+    'use strict';
+    
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            // Double confirmation
+            const confirmed = document.getElementById('confirm_lock').checked;
+            if (!confirmed) {
+                event.preventDefault();
+                event.stopPropagation();
+                alert('Vui lòng xác nhận trước khi khóa tài khoản');
+                return;
+            }
+            
+            // Final confirmation dialog
+            if (!confirm(`Bạn có chắc chắn muốn khóa tài khoản "${<%= JSON.stringify(account.ho_ten) %>}" không?\n\nHành động này sẽ ngăn người dùng đăng nhập vào hệ thống.`)) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
+            
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+
+// Character counter for textarea
+document.getElementById('ly_do_khoa').addEventListener('input', function() {
+    const current = this.value.length;
+    const min = 10;
+    
+    if (current < min) {
+        this.setCustomValidity(`Cần thêm ${min - current} ký tự nữa`);
+    } else {
+        this.setCustomValidity('');
+    }
+});
+</script>

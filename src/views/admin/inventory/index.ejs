@@ -1,0 +1,827 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Quản lý kho hàng</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-warehouse text-primary me-2"></i>
+                Quản lý kho hàng
+            </h2>
+            <p class="text-muted mb-0">Theo dõi và quản lý tồn kho sản phẩm</p>
+        </div>
+        <div class="btn-group">
+            <a href="/admin/inventory/history" class="btn btn-info">
+                <i class="fas fa-history me-2"></i>Lịch sử
+            </a>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <% if (success) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+    
+    <% if (error) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng sản phẩm
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= stats.totalProducts %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-box fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Tổng tồn kho
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= stats.totalStock.toLocaleString('vi-VN') %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-warehouse fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Sắp hết hàng
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= stats.lowStockCount %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Hết hàng
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= stats.outOfStockCount %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-search me-2"></i>Tìm kiếm và lọc
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="/admin/inventory" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Tìm kiếm sản phẩm</label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="search" 
+                           name="search" 
+                           value="<%= filters.search %>"
+                           placeholder="Nhập tên sản phẩm...">
+                </div>
+                <div class="col-md-3">
+                    <label for="category" class="form-label">Danh mục</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">Tất cả danh mục</option>
+                        <% categories.forEach(cat => { %>
+                            <option value="<%= cat.id %>" <%= filters.category == cat.id ? 'selected' : '' %>>
+                                <%= cat.ten_danh_muc %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Trạng thái tồn kho</label>
+                    <div class="form-check">
+                        <input class="form-check-input" 
+                               type="checkbox" 
+                               id="lowStock" 
+                               name="lowStock" 
+                               value="true"
+                               <%= filters.lowStock ? 'checked' : '' %>>
+                        <label class="form-check-label" for="lowStock">
+                            Chỉ hiển thị sản phẩm sắp hết hàng
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>Tìm kiếm
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-list me-2"></i>Danh sách kho hàng
+                    </h6>
+                </div>
+                <div class="col-auto">
+                    <span class="badge bg-info">
+                        Tổng: <%= inventoryData.length %> sản phẩm
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0" style="width: 80px;">
+                                <i class="fas fa-image me-2"></i>Hình ảnh
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-box me-2"></i>Sản phẩm
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-folder me-2"></i>Danh mục
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-money-bill me-2"></i>Giá
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-expand-arrows-alt me-2"></i>Kích thước & Tồn kho
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-chart-bar me-2"></i>Tổng tồn
+                            </th>
+                            <th class="border-0">
+                                <i class="fas fa-cogs me-2"></i>Thao tác
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (inventoryData && inventoryData.length > 0) { %>
+                            <% inventoryData.forEach(item => { %>
+                                <tr class="align-middle">
+                                    <!-- Hình ảnh -->
+                                    <td>
+                                        <% if (item.product.hinh_anh && item.product.hinh_anh.length > 0) { %>
+                                            <img src="<%= item.product.hinh_anh[0].duong_dan_hinh %>" 
+                                                 alt="<%= item.product.ten_san_pham %>"
+                                                 class="rounded"
+                                                 style="width: 50px; height: 50px; object-fit: cover;">
+                                        <% } else { %>
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                                 style="width: 50px; height: 50px;">
+                                                <i class="fas fa-image text-muted"></i>
+                                            </div>
+                                        <% } %>
+                                    </td>
+                                    
+                                    <!-- Thông tin sản phẩm -->
+                                    <td>
+                                        <div>
+                                            <div class="fw-semibold"><%= item.product.ten_san_pham %></div>
+                                            <small class="text-muted">ID: #<%= item.product.id %></small>
+                                        </div>
+                                    </td>
+                                    
+                                    <!-- Danh mục -->
+                                    <td>
+                                        <span class="badge bg-primary rounded-pill">
+                                            <%= item.product.ten_danh_muc || 'Không có' %>
+                                        </span>
+                                    </td>
+                                    
+                                    <!-- Giá -->
+                                    <td>
+                                        <div class="fw-bold text-success">
+                                            <%= item.product.gia.toLocaleString('vi-VN') %> ₫
+                                        </div>
+                                    </td>
+                                    
+                                    <!-- Kích thước & Tồn kho -->
+                                    <td>
+                                        <% if (item.stockInfo && item.stockInfo.length > 0) { %>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <% item.stockInfo.forEach(stock => { %>
+                                                    <div class="badge bg-<%= stock.status.class %> d-flex align-items-center">
+                                                        <span class="me-1"><%= stock.size.ten_kich_thuoc %>:</span>
+                                                        <strong><%= stock.quantity %></strong>
+                                                    </div>
+                                                <% }); %>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="text-muted">
+                                                <i class="fas fa-minus me-1"></i>Chưa có kích thước
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    
+                                    <!-- Tổng tồn kho -->
+                                    <td>
+                                        <div class="text-center">
+                                            <span class="badge bg-<%= item.stockStatus.class %> fs-6">
+                                                <%= item.totalStock %>
+                                            </span>
+                                            <div class="small text-muted">
+                                                <%= item.stockStatus.label %>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    
+                                    <!-- Thao tác -->
+                                    <td>
+                                        <div class="btn-group-vertical" role="group">
+                                            <button class="btn btn-outline-success btn-sm mb-1" 
+                                                    data-bs-toggle="tooltip" 
+                                                    title="Nhập kho nhanh"
+                                                    onclick="showQuickImportModal(<%= item.product.id %>, '<%= item.product.ten_san_pham %>')">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                            <button class="btn btn-outline-warning btn-sm mb-1" 
+                                                    data-bs-toggle="tooltip" 
+                                                    title="Xuất kho nhanh"
+                                                    onclick="showQuickExportModal(<%= item.product.id %>, '<%= item.product.ten_san_pham %>')">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <a href="/admin/products/detail/<%= item.product.id %>" 
+                                               class="btn btn-outline-info btn-sm"
+                                               data-bs-toggle="tooltip" 
+                                               title="Chi tiết sản phẩm">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-box-open fa-3x mb-3 d-block"></i>
+                                        <h5>Không có dữ liệu kho hàng</h5>
+                                        <p>
+                                            <% if (filters.search || filters.category || filters.lowStock) { %>
+                                                Không tìm thấy sản phẩm nào phù hợp với bộ lọc
+                                            <% } else { %>
+                                                Chưa có sản phẩm nào trong kho
+                                            <% } %>
+                                        </p>
+                                        <a href="/admin/products/create" class="btn btn-primary">
+                                            <i class="fas fa-plus me-2"></i>Thêm sản phẩm đầu tiên
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Import Modal -->
+<div class="modal fade" id="quickImportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus me-2"></i>Nhập kho nhanh
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quickImportForm">
+                    <input type="hidden" id="import_product_id" name="id_san_pham">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sản phẩm:</label>
+                        <div id="import_product_name" class="text-muted fs-6"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="import_size" class="form-label">Kích thước: <span class="text-danger">*</span></label>
+                        <select class="form-select" id="import_size" name="id_kich_thuoc" required>
+                            <option value="">-- Chọn kích thước --</option>
+                        </select>
+                        <div class="form-text">Chọn kích thước để nhập kho</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="import_quantity" class="form-label">Số lượng nhập: <span class="text-danger">*</span></label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="import_quantity" 
+                               name="so_luong" 
+                               min="1" 
+                               max="9999" 
+                               required
+                               placeholder="Nhập số lượng muốn nhập kho">
+                        <div class="form-text">Số lượng phải lớn hơn 0</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="import_reason" class="form-label">Lý do nhập kho:</label>
+                        <textarea class="form-control" 
+                                  id="import_reason" 
+                                  name="ly_do" 
+                                  rows="2"
+                                  placeholder="VD: Nhập hàng từ nhà cung cấp, bổ sung tồn kho...">Nhập kho nhanh</textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Hủy
+                </button>
+                <button type="button" class="btn btn-success" onclick="submitQuickImport()">
+                    <i class="fas fa-save me-2"></i>Nhập kho
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Export Modal -->
+<div class="modal fade" id="quickExportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-minus me-2"></i>Xuất kho nhanh
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quickExportForm">
+                    <input type="hidden" id="export_product_id" name="id_san_pham">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sản phẩm:</label>
+                        <div id="export_product_name" class="text-muted fs-6"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="export_size" class="form-label">Kích thước: <span class="text-danger">*</span></label>
+                        <select class="form-select" id="export_size" name="id_kich_thuoc" required onchange="checkCurrentStock()">
+                            <option value="">-- Chọn kích thước --</option>
+                        </select>
+                        <div class="form-text">
+                            <span id="current_stock_info" class="text-info"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="export_quantity" class="form-label">Số lượng xuất: <span class="text-danger">*</span></label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="export_quantity" 
+                               name="so_luong" 
+                               min="1" 
+                               required
+                               placeholder="Nhập số lượng muốn xuất kho">
+                        <div class="form-text">Số lượng phải lớn hơn 0 và không vượt quá tồn kho</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="export_reason" class="form-label">Lý do xuất kho:</label>
+                        <textarea class="form-control" 
+                                  id="export_reason" 
+                                  name="ly_do" 
+                                  rows="2"
+                                  placeholder="VD: Bán hàng, hỏng hóc, trả hàng nhà cung cấp...">Xuất kho nhanh</textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Hủy
+                </button>
+                <button type="button" class="btn btn-warning" onclick="submitQuickExport()">
+                    <i class="fas fa-save me-2"></i>Xuất kho
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+
+.border-left-danger {
+    border-left: 0.25rem solid #e74a3b !important;
+}
+
+.text-xs {
+    font-size: 0.7rem;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+
+@media (max-width: 768px) {
+    .btn-group {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn-group .btn {
+        margin-bottom: 2px;
+    }
+}
+</style>
+
+<script>
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+
+// Show quick import modal
+async function showQuickImportModal(productId, productName) {
+    try {
+        // Set product info
+        document.getElementById('import_product_id').value = productId;
+        document.getElementById('import_product_name').textContent = productName;
+        
+        // Load sizes with stock info for this product
+        const response = await fetch(`/admin/inventory/api/product-sizes-with-stock/${productId}`);
+        const result = await response.json();
+        
+        const sizeSelect = document.getElementById('import_size');
+        sizeSelect.innerHTML = '<option value="">-- Chọn kích thước --</option>';
+        
+        if (result.success && result.data.length > 0) {
+            result.data.forEach(item => {
+                const stockText = `(Tồn: ${item.stock})`;
+                const stockClass = item.stockStatus.class;
+                
+                // Tạo option với thông tin tồn kho
+                sizeSelect.innerHTML += `
+                    <option value="${item.size.id}" data-stock="${item.stock}" class="stock-${stockClass}">
+                        ${item.size.ten_kich_thuoc} ${stockText}
+                    </option>
+                `;
+            });
+        } else {
+            sizeSelect.innerHTML += '<option value="" disabled>Không có kích thước nào</option>';
+        }
+        
+        // Reset form
+        document.getElementById('import_quantity').value = '';
+        document.getElementById('import_reason').value = 'Nhập kho nhanh';
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('quickImportModal'));
+        modal.show();
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert('Không thể tải thông tin kích thước sản phẩm', 'error');
+    }
+}
+
+// Show quick export modal
+async function showQuickExportModal(productId, productName) {
+    try {
+        // Set product info
+        document.getElementById('export_product_id').value = productId;
+        document.getElementById('export_product_name').textContent = productName;
+        
+        // Load sizes with stock info for this product
+        const response = await fetch(`/admin/inventory/api/product-sizes-with-stock/${productId}`);
+        const result = await response.json();
+        
+        const sizeSelect = document.getElementById('export_size');
+        sizeSelect.innerHTML = '<option value="">-- Chọn kích thước --</option>';
+        
+        if (result.success && result.data.length > 0) {
+            result.data.forEach(item => {
+                const stockText = `(Tồn: ${item.stock})`;
+                const isOutOfStock = item.stock === 0;
+                const stockClass = item.stockStatus.class;
+                
+                // Disable option nếu hết hàng
+                const disabledAttr = isOutOfStock ? 'disabled' : '';
+                const optionClass = isOutOfStock ? 'text-muted' : '';
+                
+                sizeSelect.innerHTML += `
+                    <option value="${item.size.id}" 
+                            data-stock="${item.stock}" 
+                            class="stock-${stockClass} ${optionClass}" 
+                            ${disabledAttr}>
+                        ${item.size.ten_kich_thuoc} ${stockText} ${isOutOfStock ? '- Hết hàng' : ''}
+                    </option>
+                `;
+            });
+        } else {
+            sizeSelect.innerHTML += '<option value="" disabled>Không có kích thước nào</option>';
+        }
+        
+        // Reset form
+        document.getElementById('export_quantity').value = '';
+        document.getElementById('export_reason').value = 'Xuất kho nhanh';
+        document.getElementById('current_stock_info').textContent = '';
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('quickExportModal'));
+        modal.show();
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert('Không thể tải thông tin kích thước sản phẩm', 'error');
+    }
+}
+
+// Enhanced check current stock function
+async function checkCurrentStock() {
+    const productId = document.getElementById('export_product_id').value;
+    const sizeSelect = document.getElementById('export_size');
+    const sizeId = sizeSelect.value;
+    const stockInfo = document.getElementById('current_stock_info');
+    const quantityInput = document.getElementById('export_quantity');
+    
+    if (!productId || !sizeId) {
+        stockInfo.textContent = '';
+        quantityInput.max = '';
+        return;
+    }
+    
+    // Lấy stock từ data attribute của option đã chọn
+    const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+    const currentStock = parseInt(selectedOption.getAttribute('data-stock')) || 0;
+    
+    // Cập nhật thông tin hiển thị
+    if (currentStock === 0) {
+        stockInfo.innerHTML = `
+            <i class="fas fa-exclamation-triangle me-1 text-danger"></i>
+            <strong class="text-danger">Hết hàng</strong>
+        `;
+        quantityInput.max = 0;
+        quantityInput.disabled = true;
+        quantityInput.value = '';
+    } else if (currentStock <= 5) {
+        stockInfo.innerHTML = `
+            <i class="fas fa-exclamation-triangle me-1 text-warning"></i>
+            Tồn kho hiện tại: <strong class="text-warning">${currentStock}</strong> sản phẩm (Sắp hết)
+        `;
+        quantityInput.max = currentStock;
+        quantityInput.disabled = false;
+    } else if (currentStock <= 10) {
+        stockInfo.innerHTML = `
+            <i class="fas fa-info-circle me-1 text-info"></i>
+            Tồn kho hiện tại: <strong class="text-info">${currentStock}</strong> sản phẩm
+        `;
+        quantityInput.max = currentStock;
+        quantityInput.disabled = false;
+    } else {
+        stockInfo.innerHTML = `
+            <i class="fas fa-check-circle me-1 text-success"></i>
+            Tồn kho hiện tại: <strong class="text-success">${currentStock}</strong> sản phẩm
+        `;
+        quantityInput.max = currentStock;
+        quantityInput.disabled = false;
+    }
+    
+    // Thêm placeholder gợi ý
+    quantityInput.placeholder = currentStock > 0 ? `Tối đa: ${currentStock}` : 'Hết hàng';
+}
+
+// Enhanced import size change handler
+function handleImportSizeChange() {
+    const sizeSelect = document.getElementById('import_size');
+    const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+    
+    if (selectedOption && selectedOption.value) {
+        const currentStock = parseInt(selectedOption.getAttribute('data-stock')) || 0;
+        const quantityInput = document.getElementById('import_quantity');
+        
+        // Hiển thị thông tin tồn kho hiện tại dưới dạng placeholder
+        quantityInput.placeholder = `Tồn kho hiện tại: ${currentStock}`;
+    }
+}
+
+// Submit quick import
+async function submitQuickImport() {
+    const form = document.getElementById('quickImportForm');
+    const formData = new FormData(form);
+    
+    // Validate
+    if (!formData.get('id_kich_thuoc')) {
+        showAlert('Vui lòng chọn kích thước', 'error');
+        return;
+    }
+    
+    if (!formData.get('so_luong') || parseInt(formData.get('so_luong')) <= 0) {
+        showAlert('Vui lòng nhập số lượng hợp lệ', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/admin/inventory/quick-import', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                id_san_pham: formData.get('id_san_pham'),
+                id_kich_thuoc: formData.get('id_kich_thuoc'),
+                so_luong: parseInt(formData.get('so_luong')),
+                ly_do: formData.get('ly_do')
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert(result.message, 'success');
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('quickImportModal'));
+            modal.hide();
+            
+            // Reload page after short delay
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            showAlert('Lỗi: ' + result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert('Có lỗi xảy ra khi nhập kho', 'error');
+    }
+}
+
+// Submit quick export
+async function submitQuickExport() {
+    const form = document.getElementById('quickExportForm');
+    const formData = new FormData(form);
+    
+    // Validate
+    if (!formData.get('id_kich_thuoc')) {
+        showAlert('Vui lòng chọn kích thước', 'error');
+        return;
+    }
+    
+    if (!formData.get('so_luong') || parseInt(formData.get('so_luong')) <= 0) {
+        showAlert('Vui lòng nhập số lượng hợp lệ', 'error');
+        return;
+    }
+    
+    // Check max quantity
+    const quantityInput = document.getElementById('export_quantity');
+    const maxQuantity = parseInt(quantityInput.max);
+    const requestedQuantity = parseInt(formData.get('so_luong'));
+    
+    if (maxQuantity && requestedQuantity > maxQuantity) {
+        showAlert(`Số lượng xuất không được vượt quá ${maxQuantity}`, 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/admin/inventory/quick-export', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                id_san_pham: formData.get('id_san_pham'),
+                id_kich_thuoc: formData.get('id_kich_thuoc'),
+                so_luong: parseInt(formData.get('so_luong')),
+                ly_do: formData.get('ly_do')
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert(result.message, 'success');
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('quickExportModal'));
+            modal.hide();
+            
+            // Reload page after short delay
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            showAlert('Lỗi: ' + result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert('Có lỗi xảy ra khi xuất kho', 'error');
+    }
+}
+
+// Show alert function
+function showAlert(message, type = 'info') {
+    const alertClass = type === 'success' ? 'alert-success' : 
+                      type === 'error' ? 'alert-danger' : 'alert-info';
+    
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;" role="alert">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', alertHtml);
+    
+    // Auto dismiss after 5 seconds
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            if (alert.textContent.includes(message)) {
+                alert.remove();
+            }
+        });
+    }, 5000);
+}
+</script>

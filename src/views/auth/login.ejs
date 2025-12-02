@@ -1,0 +1,180 @@
+<!-- Auth Header -->
+<section class="py-5">
+    <div class="container text-center">
+        <h1 class="mb-2">Đăng nhập</h1>
+        <p class="text-muted">Chào mừng bạn quay trở lại Fashion Store</p>
+    </div>
+</section>
+
+<!-- Login Form -->
+<section class="py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <h2 class="h4 mb-2">Đăng nhập tài khoản</h2>
+                            <p class="text-muted small">Nhập thông tin để truy cập tài khoản của bạn</p>
+                        </div>
+
+                        <% if (error) { %>
+                            <div class="alert alert-danger" role="alert">
+                                <%= error %>
+                            </div>
+                        <% } %>
+                        
+                        <% if (success) { %>
+                            <div class="alert alert-success" role="alert">
+                                <%= success %>
+                            </div>
+                        <% } %>
+
+                        <form method="POST" action="/auth/login" id="loginForm">
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="email" 
+                                    class="form-control"
+                                    id="email" 
+                                    name="email" 
+                                    required
+                                    placeholder="Nhập email của bạn"
+                                >
+                            </div>
+
+                            <!-- Password -->
+                            <div class="mb-3">
+                                <label for="mat_khau" class="form-label">
+                                    Mật khẩu <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input 
+                                        type="password" 
+                                        class="form-control"
+                                        id="mat_khau" 
+                                        name="mat_khau" 
+                                        required
+                                        placeholder="Nhập mật khẩu"
+                                    >
+                                    <button 
+                                        class="btn btn-outline-secondary" 
+                                        type="button" 
+                                        onclick="togglePassword('mat_khau')"
+                                        title="Hiện/Ẩn mật khẩu"
+                                    >
+                                        <i class="bi bi-eye" id="toggleIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Remember me & Forgot password -->
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="remember_me" name="remember_me" value="1">
+                                    <label class="form-check-label small" for="remember_me">
+                                        Ghi nhớ đăng nhập
+                                    </label>
+                                </div>
+                                <a href="/auth/forgot-password" class="small text-decoration-none">
+                                    Quên mật khẩu?
+                                </a>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button 
+                                type="submit" 
+                                class="btn btn-primary w-100 py-2 mb-3"
+                            >
+                                Đăng nhập
+                            </button>
+
+                            <!-- Register Link -->
+                            <div class="text-center pt-3 border-top">
+                                <p class="text-muted small mb-2">
+                                    Chưa có tài khoản?
+                                </p>
+                                <a href="/auth/register" class="btn btn-outline-secondary">
+                                    Đăng ký ngay
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Features -->
+                <div class="mt-4">
+                    <div class="row text-center g-3">
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded-3">
+                                <i class="bi bi-shield-lock fs-4 mb-2"></i>
+                                <h5 class="fs-6">Bảo mật cao</h5>
+                                <p class="small text-muted mb-0">Thông tin được mã hóa</p>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded-3">
+                                <i class="bi bi-gift fs-4 mb-2"></i>
+                                <h5 class="fs-6">Ưu đãi độc quyền</h5>
+                                <p class="small text-muted mb-0">Dành cho thành viên</p>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded-3">
+                                <i class="bi bi-box fs-4 mb-2"></i>
+                                <h5 class="fs-6">Theo dõi đơn hàng</h5>
+                                <p class="small text-muted mb-0">Dễ dàng quản lý</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        toggleIcon.classList.remove('bi-eye');
+        toggleIcon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        toggleIcon.classList.remove('bi-eye-slash');
+        toggleIcon.classList.add('bi-eye');
+    }
+}
+
+// Form validation
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('mat_khau').value;
+    
+    if (!email) {
+        e.preventDefault();
+        alert('Vui lòng nhập email');
+        document.getElementById('email').focus();
+        return;
+    }
+    
+    if (!password) {
+        e.preventDefault();
+        alert('Vui lòng nhập mật khẩu');
+        document.getElementById('mat_khau').focus();
+        return;
+    }
+});
+
+// Auto focus on first input
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('email').focus();
+});
+</script>
+</script>

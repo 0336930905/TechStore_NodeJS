@@ -1,0 +1,615 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Báo cáo thống kê</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-chart-bar text-primary me-2"></i>
+                Báo cáo thống kê tổng quan
+            </h2>
+            <p class="text-muted mb-0">Theo dõi hiệu suất kinh doanh và phân tích dữ liệu</p>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-outline-primary" onclick="refreshDashboard()">
+                <i class="fas fa-sync-alt me-2"></i>Làm mới
+            </button>
+            <div class="btn-group">
+                <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-download me-2"></i>Xuất báo cáo
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/admin/reports/export/revenue"><i class="fas fa-dollar-sign me-2"></i>Doanh thu</a></li>
+                    <li><a class="dropdown-item" href="/admin/reports/export/products"><i class="fas fa-box me-2"></i>Sản phẩm</a></li>
+                    <li><a class="dropdown-item" href="/admin/reports/export/customers"><i class="fas fa-users me-2"></i>Khách hàng</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Period Filter -->
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="period" class="form-label">Khoảng thời gian</label>
+                    <select class="form-select" id="period" name="period" onchange="this.form.submit()">
+                        <option value="7" <%= period === '7' ? 'selected' : '' %>>7 ngày qua</option>
+                        <option value="30" <%= period === '30' ? 'selected' : '' %>>30 ngày qua</option>
+                        <option value="90" <%= period === '90' ? 'selected' : '' %>>3 tháng qua</option>
+                        <option value="365" <%= period === '365' ? 'selected' : '' %>>1 năm qua</option>
+                        <option value="custom" <%= startDate && endDate ? 'selected' : '' %>>Tùy chọn</option>
+                    </select>
+                </div>
+                <div class="col-md-3" id="startDateGroup" style="display: <%= startDate && endDate ? 'block' : 'none' %>">
+                    <label for="start_date" class="form-label">Từ ngày</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" value="<%= startDate || '' %>">
+                </div>
+                <div class="col-md-3" id="endDateGroup" style="display: <%= startDate && endDate ? 'block' : 'none' %>">
+                    <label for="end_date" class="form-label">Đến ngày</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" value="<%= endDate || '' %>">
+                </div>
+                <div class="col-md-3" id="applyGroup" style="display: <%= startDate && endDate ? 'block' : 'none' %>">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-2"></i>Áp dụng
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="row mb-4">
+        <!-- Doanh thu -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Doanh thu kỳ này
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= formatters.currency(revenueStats.periodRevenue || 0) %>
+                            </div>
+                            <% if (revenueStats && revenueStats.growth && typeof revenueStats.growth.rate !== 'undefined' && revenueStats.growth.rate > 0) { %>
+                                <div class="text-xs mt-1">
+                                    <i class="fas fa-arrow-<%= revenueStats.growth.direction || 'up' %> text-<%= revenueStats.growth.direction === 'up' ? 'success' : revenueStats.growth.direction === 'down' ? 'danger' : 'secondary' %> me-1"></i>
+                                    <span class="text-<%= revenueStats.growth.direction === 'up' ? 'success' : revenueStats.growth.direction === 'down' ? 'danger' : 'secondary' %>">
+                                        <%= revenueStats.growth.rate || '0' %>% so với kỳ trước
+                                    </span>
+                                </div>
+                            <% } else { %>
+                                <div class="text-xs mt-1 text-muted">
+                                    Chưa có dữ liệu so sánh
+                                </div>
+                            <% } %>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Đơn hàng -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Đơn hàng kỳ này
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= formatters.number(revenueStats.periodOrders || 0) %>
+                            </div>
+                            <div class="text-xs mt-1 text-muted">
+                                Giá trị TB: <%= formatters.currency(revenueStats.averageOrderValue || 0) %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sản phẩm -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Tổng sản phẩm
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= formatters.number(productStats.totalProducts || 0) %>
+                            </div>
+                            <div class="text-xs mt-1 text-muted">
+                                <%= (productStats.totalCategories || 0) %> danh mục
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-box fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khách hàng -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Tổng khách hàng
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= formatters.number(customerStats.totalCustomers || 0) %>
+                            </div>
+                            <div class="text-xs mt-1 text-muted">
+                                <%= formatters.number(customerStats.customersWithOrders || 0) %> có đơn hàng
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Revenue Chart -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Biểu đồ doanh thu</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow">
+                            <a class="dropdown-item" href="/admin/reports/revenue">Xem chi tiết</a>
+                            <a class="dropdown-item" href="#" onclick="downloadChart('revenueChart')">Tải về</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="revenueChart" width="100%" height="40"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Performance -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Top danh mục</h6>
+                </div>
+                <div class="card-body">
+                    <% if (categoryStats && categoryStats.length > 0) { %>
+                        <div class="chart-pie pt-4 pb-2">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center small">
+                            <% categoryStats.slice(0, 5).forEach((category, index) => { %>
+                                <span class="mr-2">
+                                    <i class="fas fa-circle text-<%= ['primary', 'success', 'info', 'warning', 'danger'][index] %>"></i>
+                                    <%= category.ten_danh_muc || 'Chưa phân loại' %>
+                                </span>
+                            <% }); %>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-chart-pie fa-3x mb-3"></i>
+                            <h5>Chưa có dữ liệu</h5>
+                            <p>Chưa có thống kê danh mục sản phẩm</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Tables Row -->
+    <div class="row">
+        <!-- Recent Orders -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Đơn hàng cần xử lý</h6>
+                    <a href="/admin/orders?status=cho_xac_nhan" class="btn btn-sm btn-primary">
+                        Xem tất cả <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <% if (recentOrders && recentOrders.length > 0) { %>
+                        <% recentOrders.slice(0, 5).forEach(order => { %>
+                            <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                                <div>
+                                    <div class="fw-bold">#<%= order.id %> - <%= order.ten_khach_hang %></div>
+                                    <small class="text-muted">
+                                        <%= order.ngay_dat_formatted %> | 
+                                        <%= formatters.currency(order.tong_tien) %>
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-warning">Chờ xử lý</span>
+                                    <div class="small text-muted">
+                                        <%= order.gio_cho_xu_ly %>h
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-check-circle fa-3x mb-3"></i>
+                            <p>Không có đơn hàng cần xử lý</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Products -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Sản phẩm bán chạy</h6>
+                    <a href="/admin/reports/products" class="btn btn-sm btn-primary">
+                        Xem chi tiết <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <% if (topProducts && topProducts.length > 0) { %>
+                        <% topProducts.forEach((product, index) => { %>
+                            <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                                <div class="d-flex align-items-center">
+                                    <div class="rank-badge me-3">
+                                        <span class="badge bg-<%= index < 3 ? ['warning', 'secondary', 'warning'][index] : 'light' %> rounded-pill">
+                                            #<%= index + 1 %>
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold"><%= product.ten_san_pham %></div>
+                                        <small class="text-muted"><%= product.ten_danh_muc || 'Chưa phân loại' %></small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold text-success">
+                                        <%= formatters.number(product.so_luong_ban) %> bán
+                                    </div>
+                                    <small class="text-muted">
+                                        <%= formatters.currency(product.doanh_thu) %>
+                                    </small>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-chart-line fa-3x mb-3"></i>
+                            <p>Chưa có dữ liệu bán hàng</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Alert -->
+    <% if (lowStockProducts && lowStockProducts.length > 0) { %>
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-warning shadow">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                        <div class="flex-grow-1">
+                            <h5 class="alert-heading">Cảnh báo tồn kho thấp!</h5>
+                            <p class="mb-2">Có <%= lowStockProducts.length %> sản phẩm sắp hết hàng cần bổ sung:</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <% lowStockProducts.slice(0, 5).forEach(item => { %>
+                                    <span class="badge bg-warning text-dark">
+                                        <%= item.ten_san_pham %> (còn <%= item.so_luong %>)
+                                    </span>
+                                <% }); %>
+                                <% if (lowStockProducts.length > 5) { %>
+                                    <span class="badge bg-secondary">
+                                        +<%= lowStockProducts.length - 5 %> sản phẩm khác
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                        <a href="/admin/inventory?lowStock=true" class="btn btn-outline-warning">
+                            Xem chi tiết <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<!-- Chart.js and Custom Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Period selector handler
+document.getElementById('period').addEventListener('change', function() {
+    const customGroups = ['startDateGroup', 'endDateGroup', 'applyGroup'];
+    
+    if (this.value === 'custom') {
+        customGroups.forEach(id => {
+            document.getElementById(id).style.display = 'block';
+        });
+    } else {
+        customGroups.forEach(id => {
+            document.getElementById(id).style.display = 'none';
+        });
+        // Auto submit for predefined periods
+        this.form.submit();
+    }
+});
+
+// Category Chart - with safe data checking
+const categoryCtx = document.getElementById('categoryChart');
+if (categoryCtx && <%- JSON.stringify(categoryStats) %>.length > 0) {
+    const categoryChart = new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: <%- JSON.stringify((categoryStats || []).slice(0, 5).map(c => c.ten_danh_muc || 'Chưa phân loại')) %>,
+            datasets: [{
+                data: <%- JSON.stringify((categoryStats || []).slice(0, 5).map(c => c.doanh_thu || 0)) %>,
+                backgroundColor: [
+                    '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'
+                ],
+                hoverBackgroundColor: [
+                    '#2e59d9', '#17a673', '#2c9faf', '#f4b619', '#e02d1b'
+                ],
+                hoverBorderColor: "rgba(234, 236, 244, 1)",
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: "rgb(255,255,255)",
+                    bodyColor: "#858796",
+                    borderColor: '#dddfeb',
+                    borderWidth: 1,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + new Intl.NumberFormat('vi-VN', {
+                                style: 'currency',
+                                currency: 'VND'
+                            }).format(context.parsed || 0);
+                        }
+                    }
+                }
+            },
+            cutout: '80%'
+        }
+    });
+}
+
+// Revenue Chart - with safe data checking
+const revenueCtx = document.getElementById('revenueChart');
+if (revenueCtx) {
+    const revenueData = <%- JSON.stringify(revenueChart || { labels: [], datasets: [] }) %>;
+    
+    const revenueChart = new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: revenueData.labels || [],
+            datasets: revenueData.datasets || []
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return new Intl.NumberFormat('vi-VN', {
+                                style: 'currency',
+                                currency: 'VND',
+                                minimumFractionDigits: 0
+                            }).format(value || 0);
+                        }
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    beginAtZero: true,
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            }
+        }
+    });
+}
+
+// Utility functions
+function refreshDashboard() {
+    window.location.reload();
+}
+
+function downloadChart(chartId) {
+    const chart = chartId === 'revenueChart' ? revenueChart : categoryChart;
+    const url = chart.toBase64Image();
+    const link = document.createElement('a');
+    link.download = `${chartId}_${new Date().toISOString().split('T')[0]}.png`;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Auto refresh every 5 minutes
+setInterval(function() {
+    if (document.hidden === false) {
+        refreshDashboard();
+    }
+}, 300000);
+
+// Loading states
+function showLoading() {
+    document.body.style.cursor = 'wait';
+}
+
+function hideLoading() {
+    document.body.style.cursor = 'default';
+}
+
+// Show loading on form submit
+document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', showLoading);
+});
+
+// Hide loading when page loads
+window.addEventListener('load', hideLoading);
+</script>
+
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+
+.text-xs {
+    font-size: 0.7rem;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+
+.chart-area {
+    position: relative;
+    height: 320px;
+}
+
+.chart-pie {
+    position: relative;
+    height: 220px;
+}
+
+.rank-badge .badge {
+    font-size: 0.75rem;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card {
+    transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+@media (max-width: 768px) {
+    .btn-group {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .chart-area {
+        height: 250px;
+    }
+    
+    .chart-pie {
+        height: 180px;
+    }
+}
+
+/* Animation for alerts */
+.alert {
+    animation: slideInDown 0.5s ease-out;
+}
+
+@keyframes slideInDown {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Custom scrollbar for tables */
+.table-responsive {
+    scrollbar-width: thin;
+    scrollbar-color: #d1d3e2 #f8f9fc;
+}
+
+.table-responsive::-webkit-scrollbar {
+    height: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f8f9fc;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background-color: #d1d3e2;
+    border-radius: 3px;
+}
+</style>

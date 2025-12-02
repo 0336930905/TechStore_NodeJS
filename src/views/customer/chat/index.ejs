@@ -1,0 +1,255 @@
+<!-- Bỏ phần product selection trong modal -->
+<div class="modal-body">
+    <form id="newChatForm">
+        <div class="mb-3">
+            <label for="chatTitle" class="form-label">Tiêu đề</label>
+            <input type="text" class="form-control" id="chatTitle" name="tieu_de" 
+                   placeholder="Ví dụ: Hỏi về sản phẩm, Khiếu nại đơn hàng..." required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="chatContent" class="form-label">Nội dung</label>
+            <textarea class="form-control" id="chatContent" name="noi_dung_dau" rows="4" 
+                      placeholder="Mô tả chi tiết vấn đề bạn cần hỗ trợ..." required></textarea>
+        </div>
+    </form>
+</div>
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-comments"></i>
+        Tin nhắn hỗ trợ
+    </h1>
+    <p class="page-subtitle">Nhận hỗ trợ trực tiếp từ đội ngũ chăm sóc khách hàng</p>
+</div>
+
+<!-- Hiển thị lỗi nếu có -->
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    <%= error %>
+</div>
+<% } %>
+
+<!-- Action Buttons -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newChatModal">
+            <i class="fas fa-plus"></i>
+            Tạo tin nhắn mới
+        </button>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <div class="input-group" style="max-width: 300px; margin-left: auto;">
+            <input type="text" class="form-control" placeholder="Tìm kiếm..." id="searchInput">
+            <button class="btn btn-outline-secondary" type="button">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Conversations List -->
+<div class="row">
+    <% if (conversations && conversations.length > 0) { %>
+        <% conversations.forEach(conversation => { %>
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 conversation-card <%= conversation.tin_nhan_chua_doc > 0 ? 'border-primary' : '' %>" 
+                 data-chat-id="<%= conversation.id %>">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-comment-dots me-2"></i>
+                            <%= conversation.tieu_de %>
+                        </h6>
+                        <span class="badge bg-<%= conversation.trang_thai === 'mo' ? 'warning' : conversation.trang_thai === 'dang_xu_ly' ? 'info' : 'success' %>">
+                            <%= conversation.trang_thai === 'mo' ? 'Chờ phản hồi' : conversation.trang_thai === 'dang_xu_ly' ? 'Đang xử lý' : 'Đã đóng' %>
+                        </span>
+                    </div>
+                    
+                    <% if (conversation.ten_nhan_vien) { %>
+                    <div class="mb-2">
+                        <small class="text-success">
+                            <i class="fas fa-user-tie me-1"></i>
+                            Nhân viên: <%= conversation.ten_nhan_vien %>
+                        </small>
+                    </div>
+                    <% } %>
+                    
+                    <% if (conversation.tin_nhan_cuoi) { %>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <%= conversation.tin_nhan_cuoi.length > 50 ? conversation.tin_nhan_cuoi.substring(0, 50) + '...' : conversation.tin_nhan_cuoi %>
+                        </small>
+                    </div>
+                    <% } %>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            <%= conversation.thoi_gian_cuoi ? new Date(conversation.thoi_gian_cuoi).toLocaleString('vi-VN') : new Date(conversation.ngay_tao).toLocaleString('vi-VN') %>
+                        </small>
+                        
+                        <% if (conversation.tin_nhan_chua_doc > 0) { %>
+                        <span class="badge bg-danger rounded-pill">
+                            <%= conversation.tin_nhan_chua_doc %> mới
+                        </span>
+                        <% } %>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <a href="/customer/chat/<%= conversation.id %>" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-eye me-1"></i>
+                            Xem tin nhắn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% }) %>
+    <% } else { %>
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Chưa có tin nhắn nào</h5>
+                <p class="text-muted">Bắt đầu cuộc trò chuyện đầu tiên với đội ngũ hỗ trợ</p>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newChatModal">
+                    <i class="fas fa-plus me-1"></i>
+                    Tạo tin nhắn mới
+                </button>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<!-- New Chat Modal -->
+<div class="modal fade" id="newChatModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus me-2"></i>
+                    Tạo tin nhắn hỗ trợ mới
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="newChatForm">
+                    <div class="mb-3">
+                        <label for="chatTitle" class="form-label">Tiêu đề</label>
+                        <input type="text" class="form-control" id="chatTitle" name="tieu_de" 
+                               placeholder="Ví dụ: Hỏi về sản phẩm, Khiếu nại đơn hàng..." required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="chatContent" class="form-label">Nội dung</label>
+                        <textarea class="form-control" id="chatContent" name="noi_dung_dau" rows="4" 
+                                  placeholder="Mô tả chi tiết vấn đề bạn cần hỗ trợ..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>
+                    Hủy
+                </button>
+                <button type="button" class="btn btn-primary" id="submitNewChat">
+                    <i class="fas fa-paper-plane me-1"></i>
+                    Gửi tin nhắn
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle new chat form submission
+    document.getElementById('submitNewChat').addEventListener('click', function() {
+        const form = document.getElementById('newChatForm');
+        const formData = new FormData(form);
+        
+        const data = Object.fromEntries(formData.entries());
+        
+        if (!data.tieu_de || !data.noi_dung_dau) {
+            showNotification('Vui lòng điền đầy đủ thông tin', 'error');
+            return;
+        }
+        
+        const submitBtn = this;
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Đang gửi...';
+        submitBtn.disabled = true;
+        
+        fetch('/customer/chat/create', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Đã tạo tin nhắn thành công!', 'success');
+                setTimeout(() => {
+                    window.location.href = `/customer/chat/${data.chatId}`;
+                }, 1500);
+            } else {
+                showNotification(data.message || 'Có lỗi xảy ra', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Có lỗi xảy ra khi gửi tin nhắn', 'error');
+        })
+        .finally(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+});
+
+function showNotification(message, type = 'info') {
+    if (window.showNotification) {
+        window.showNotification(message, type);
+    } else {
+        alert(message);
+    }
+}
+</script>
+
+<style>
+.conversation-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.conversation-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.conversation-card.border-primary {
+    border-width: 2px !important;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.card-title {
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+    .conversation-card {
+        margin-bottom: 1rem;
+    }
+    
+    .modal-dialog {
+        margin: 1rem;
+    }
+}
+</style>

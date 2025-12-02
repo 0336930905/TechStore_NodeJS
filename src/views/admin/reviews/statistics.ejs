@@ -1,0 +1,369 @@
+<!-- admin/reviews/statistics.ejs -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">Thống kê đánh giá</h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="/admin/dashboard">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/admin/reviews">Đánh giá</a></li>
+                        <li class="breadcrumb-item active">Thống kê</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bộ lọc thời gian -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Bộ lọc thống kê</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="/admin/reviews/statistics">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="startDate" class="form-label">Từ ngày</label>
+                                <input type="date" class="form-control" id="startDate" name="startDate" value="<%= startDate %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="endDate" class="form-label">Đến ngày</label>
+                                <input type="date" class="form-control" id="endDate" name="endDate" value="<%= endDate %>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="ri-search-line me-1"></i> Lọc
+                                    </button>
+                                    <a href="/admin/reviews" class="btn btn-soft-secondary">
+                                        <i class="ri-arrow-left-line me-1"></i> Quay lại
+                                    </a>
+                                    <a href="/admin/reviews/export?startDate=<%= startDate %>&endDate=<%= endDate %>&format=csv" class="btn btn-soft-success">
+                                        <i class="ri-download-line me-1"></i> Xuất CSV
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">Tổng đánh giá</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value" data-target="<%= totalReviews %>"><%= totalReviews %></span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0 text-end dash-widget">
+                            <div class="text-primary">
+                                <i class="ri-star-line fs-24"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">Sản phẩm có đánh giá</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value" data-target="<%= topRatedProducts.length %>"><%= topRatedProducts.length %></span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0 text-end dash-widget">
+                            <div class="text-success">
+                                <i class="ri-product-hunt-line fs-24"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">Người đánh giá</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value" data-target="<%= topReviewers.length %>"><%= topReviewers.length %></span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0 text-end dash-widget">
+                            <div class="text-info">
+                                <i class="ri-user-star-line fs-24"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">Đánh giá/ngày</span>
+                            <h4 class="mb-3">
+                                <% 
+                                    const avgDaily = dailyStats.length > 0 ? 
+                                        (dailyStats.reduce((sum, day) => sum + day.so_luong_danh_gia, 0) / dailyStats.length).toFixed(1) : 0;
+                                %>
+                                <span class="counter-value" data-target="<%= avgDaily %>"><%= avgDaily %></span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0 text-end dash-widget">
+                            <div class="text-warning">
+                                <i class="ri-calendar-check-line fs-24"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Biểu đồ đánh giá theo thời gian -->
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Đánh giá theo thời gian</h5>
+                </div>
+                <div class="card-body">
+                    <div id="daily-chart" data-colors='["--bs-primary", "--bs-warning"]' class="apex-charts" dir="ltr"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê theo tháng -->
+        <div class="col-xl-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Đánh giá theo tháng</h5>
+                </div>
+                <div class="card-body">
+                    <div id="monthly-chart" data-colors='["--bs-success"]' class="apex-charts" dir="ltr"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Top sản phẩm được đánh giá cao -->
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Sản phẩm được đánh giá cao nhất</h5>
+                </div>
+                <div class="card-body">
+                    <% if (topRatedProducts && topRatedProducts.length > 0) { %>
+                        <% topRatedProducts.forEach(function(product, index) { %>
+                        <div class="d-flex align-items-center mb-3 <%= index < topRatedProducts.length - 1 ? 'pb-3 border-bottom' : '' %>">
+                            <div class="flex-shrink-0">
+                                <div class="avatar-sm">
+                                    <span class="avatar-title bg-soft-primary text-primary rounded-circle fs-16">
+                                        #<%= index + 1 %>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fs-14 mb-1"><%= product.ten_san_pham %></h6>
+                                <p class="text-muted mb-1"><%= product.ten_danh_muc %></p>
+                                <div class="d-flex align-items-center">
+                                    <div class="text-warning me-2">
+                                        <% for(let i = 1; i <= 5; i++) { %>
+                                            <% if (i <= Math.round(product.diem_trung_binh)) { %>
+                                                <i class="fas fa-star"></i>
+                                            <% } else { %>
+                                                <i class="far fa-star"></i>
+                                            <% } %>
+                                        <% } %>
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success">
+                                        <%= parseFloat(product.diem_trung_binh).toFixed(1) %> 
+                                        (<%= product.so_luong_danh_gia %> đánh giá)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="text-center">
+                            <lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop" colors="primary:#121331,secondary:#08a88a" style="width:50px;height:50px"></lord-icon>
+                            <p class="text-muted mt-2">Chưa có dữ liệu</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top người đánh giá -->
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Người dùng đánh giá nhiều nhất</h5>
+                </div>
+                <div class="card-body">
+                    <% if (topReviewers && topReviewers.length > 0) { %>
+                        <% topReviewers.forEach(function(reviewer, index) { %>
+                        <div class="d-flex align-items-center mb-3 <%= index < topReviewers.length - 1 ? 'pb-3 border-bottom' : '' %>">
+                            <div class="flex-shrink-0">
+                                <div class="avatar-sm">
+                                    <div class="avatar-title bg-soft-primary text-primary rounded-circle">
+                                        <%= reviewer.ho_ten.charAt(0).toUpperCase() %>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="fs-14 mb-1"><%= reviewer.ho_ten %></h6>
+                                <p class="text-muted mb-1"><%= reviewer.email %></p>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-primary-subtle text-primary me-2">
+                                        <%= reviewer.so_luong_danh_gia %> đánh giá
+                                    </span>
+                                    <span class="badge bg-warning-subtle text-warning">
+                                        <i class="fas fa-star"></i> <%= parseFloat(reviewer.diem_trung_binh_da_cho).toFixed(1) %>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <span class="badge bg-success">#<%= index + 1 %></span>
+                            </div>
+                        </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="text-center">
+                            <lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop" colors="primary:#121331,secondary:#08a88a" style="width:50px;height:50px"></lord-icon>
+                            <p class="text-muted mt-2">Chưa có dữ liệu</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts cho biểu đồ -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Biểu đồ đánh giá theo ngày
+    const dailyData = <%- JSON.stringify(dailyStats) %>;
+    
+    const dailyOptions = {
+        series: [{
+            name: 'Số lượng đánh giá',
+            data: dailyData.map(item => ({
+                x: item.ngay,
+                y: item.so_luong_danh_gia
+            }))
+        }, {
+            name: 'Điểm trung bình',
+            data: dailyData.map(item => ({
+                x: item.ngay,
+                y: parseFloat(item.diem_trung_binh).toFixed(1)
+            }))
+        }],
+        chart: {
+            height: 350,
+            type: 'line',
+            zoom: {
+                enabled: false
+            }
+        },
+        dataLabels: {
+            enabled: false
+        },
+        stroke: {
+            curve: 'smooth',
+            width: 2
+        },
+        title: {
+            text: 'Thống kê đánh giá theo ngày',
+            align: 'left'
+        },
+        grid: {
+            row: {
+                colors: ['#f3f3f3', 'transparent'],
+                opacity: 0.5
+            },
+        },
+        xaxis: {
+            type: 'datetime'
+        },
+        yaxis: [{
+            title: {
+                text: 'Số lượng đánh giá'
+            }
+        }, {
+            opposite: true,
+            title: {
+                text: 'Điểm trung bình'
+            },
+            min: 0,
+            max: 5
+        }]
+    };
+
+    if (document.querySelector("#daily-chart")) {
+        const dailyChart = new ApexCharts(document.querySelector("#daily-chart"), dailyOptions);
+        dailyChart.render();
+    }
+
+    // Biểu đồ theo tháng
+    const monthlyData = <%- JSON.stringify(monthlyData) %>;
+    const monthlyOptions = {
+        series: [{
+            name: 'Đánh giá',
+            data: Object.values(monthlyData)
+        }],
+        chart: {
+            height: 350,
+            type: 'bar'
+        },
+        plotOptions: {
+            bar: {
+                borderRadius: 4,
+                horizontal: false,
+            }
+        },
+        dataLabels: {
+            enabled: false
+        },
+        xaxis: {
+            categories: Object.keys(monthlyData).map(month => {
+                const date = new Date(month + '-01');
+                return date.toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' });
+            })
+        },
+        title: {
+            text: 'Đánh giá theo tháng',
+            align: 'left'
+        }
+    };
+
+    if (document.querySelector("#monthly-chart")) {
+        const monthlyChart = new ApexCharts(document.querySelector("#monthly-chart"), monthlyOptions);
+        monthlyChart.render();
+    }
+});
+</script>

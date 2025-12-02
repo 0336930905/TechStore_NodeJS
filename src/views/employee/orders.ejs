@@ -1,0 +1,350 @@
+
+<div class="content-area">
+    <!-- Header -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 style="color: #333; margin-bottom: 0;">
+            <i class="fas fa-shopping-cart"></i> <%= title %>
+        </h1>
+        <span class="status-badge status-confirmed">Nhân viên: <%= user.ho_ten %></span>
+    </div>
+
+    <!-- Thống kê nhanh -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card">
+            <h3><%= stats.totalOrders %></h3>
+            <p>Tổng đơn hàng</p>
+        </div>
+        <div class="stat-card">
+            <h3 style="color: #fdcb6e;"><%= stats.pendingOrders %></h3>
+            <p>Chờ xác nhận</p>
+        </div>
+        <div class="stat-card">
+            <h3 style="color: #74b9ff;"><%= stats.confirmedOrders %></h3>
+            <p>Đã xác nhận</p>
+        </div>
+        <div class="stat-card">
+            <h3 style="color: #fd79a8;"><%= stats.shippingOrders %></h3>
+            <p>Đang giao</p>
+        </div>
+        <div class="stat-card">
+            <h3 style="color: #00b894;"><%= stats.deliveredOrders %></h3>
+            <p>Đã giao</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 3px 15px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <h3 style="margin-bottom: 15px; color: #333;">Bộ lọc</h3>
+        <form method="GET" action="/employee/orders">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; align-items: end;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #555;">Trạng thái:</label>
+                    <select name="status" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option value="all" <%= currentFilters.status === 'all' ? 'selected' : '' %>>Tất cả</option>
+                        <option value="cho_xac_nhan" <%= currentFilters.status === 'cho_xac_nhan' ? 'selected' : '' %>>Chờ xác nhận</option>
+                        <option value="da_xac_nhan" <%= currentFilters.status === 'da_xac_nhan' ? 'selected' : '' %>>Đã xác nhận</option>
+                        <option value="dang_giao" <%= currentFilters.status === 'dang_giao' ? 'selected' : '' %>>Đang giao</option>
+                        <option value="da_giao" <%= currentFilters.status === 'da_giao' ? 'selected' : '' %>>Đã giao</option>
+                        <option value="huy" <%= currentFilters.status === 'huy' ? 'selected' : '' %>>Đã hủy</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #555;">Tìm theo tên:</label>
+                    <input type="text" name="search" value="<%= currentFilters.search || '' %>" placeholder="Tên khách hàng..." 
+                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #555;">Số lượng:</label>
+                    <select name="limit" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option value="20" <%= currentFilters.limit === '20' ? 'selected' : '' %>>20</option>
+                        <option value="50" <%= currentFilters.limit === '50' ? 'selected' : '' %>>50</option>
+                        <option value="100" <%= currentFilters.limit === '100' ? 'selected' : '' %>>100</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </button>
+                    <a href="/employee/orders" class="btn" style="background: #6c757d;">
+                        <i class="fas fa-undo"></i> Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Danh sách đơn hàng -->
+    <div style="background: white; border-radius: 10px; box-shadow: 0 3px 15px rgba(0,0,0,0.1);">
+        <div style="padding: 20px; border-bottom: 1px solid #eee;">
+            <h3 style="margin: 0; color: #333;">
+                Danh sách đơn hàng
+                <span class="status-badge status-confirmed" style="margin-left: 10px;"><%= orders.length %> đơn hàng</span>
+            </h3>
+        </div>
+        <div style="padding: 20px;">
+            <% if (orders.length === 0) { %>
+                <div style="text-align: center; padding: 40px;">
+                    <i class="fas fa-inbox" style="font-size: 48px; color: #ccc; margin-bottom: 15px;"></i>
+                    <p style="color: #666;">Không có đơn hàng nào</p>
+                </div>
+            <% } else { %>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Khách hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Nhân viên xử lý</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% orders.forEach(order => { %>
+                                <tr>
+                                    <td>#<%= order.id %></td>
+                                    <td>
+                                        <strong><%= order.ten_khach_hang || order.ho_ten || 'Khách vãng lai' %></strong><br>
+                                        <small style="color: #666;"><%= order.so_dien_thoai || 'Không có SĐT' %></small><br>
+                                        <small style="color: #999;"><%= order.email_khach_hang || 'Không có email' %></small>
+                                    </td>
+                                    <td><%= order.ngay_dat_formatted %></td>
+                                    <td style="color: #00b894; font-weight: 600;">
+                                        <%= OrderHelpers.formatCurrency(order.tong_tien) %>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-<%= OrderHelpers.getStatusClass(order.trang_thai) %>">
+                                            <%= OrderHelpers.getStatusLabel(order.trang_thai) %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <% if (order.ten_nhan_vien_xu_ly) { %>
+                                            <small><%= order.ten_nhan_vien_xu_ly %></small>
+                                        <% } else { %>
+                                            <small style="color: #666;">Chưa nhận</small>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                            <!-- Nút xem chi tiết - luôn hiển thị -->
+                                            <a href="/employee/orders/<%= order.id %>" 
+                                               class="btn" style="padding: 5px 10px; font-size: 12px; background: #74b9ff; color: white;" title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            
+                                            <!-- Nút hành động tùy theo trạng thái -->
+                                            <% if (order.trang_thai === 'cho_xac_nhan') { %>
+                                                <% if (!order.nguoi_xu_ly) { %>
+                                                    <!-- Nút nhận xử lý -->
+                                                    <button data-order-id="<%= order.id %>" onclick="assignOrder(this.dataset.orderId)" 
+                                                            class="btn" style="padding: 5px 10px; font-size: 12px; background: #fdcb6e; color: white;" title="Nhận xử lý">
+                                                        <i class="fas fa-hand-paper"></i>
+                                                    </button>
+                                                <% } else { %>
+                                                    <!-- Nút xác nhận đơn hàng -->
+                                                    <button data-order-id="<%= order.id %>" onclick="quickUpdateStatus('<%= order.id %>', 'da_xac_nhan')" 
+                                                            class="btn" style="padding: 5px 10px; font-size: 12px; background: #00b894; color: white;" title="Xác nhận đơn hàng">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <!-- Nút hủy đơn hàng -->
+                                                    <button data-order-id="<%= order.id %>" onclick="quickUpdateStatus('<%= order.id %>', 'huy')" 
+                                                            class="btn" style="padding: 5px 10px; font-size: 12px; background: #d63031; color: white;" title="Hủy đơn hàng">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                <% } %>
+                                            <% } else if (order.trang_thai === 'da_xac_nhan') { %>
+                                                <!-- Nút bắt đầu giao hàng -->
+                                                <button data-order-id="<%= order.id %>" onclick="quickUpdateStatus('<%= order.id %>', 'dang_giao')" 
+                                                        class="btn" style="padding: 5px 10px; font-size: 12px; background: #fd79a8; color: white;" title="Bắt đầu giao hàng">
+                                                    <i class="fas fa-shipping-fast"></i>
+                                                </button>
+                                                <!-- Nút hủy đơn hàng -->
+                                                <button data-order-id="<%= order.id %>" onclick="quickUpdateStatus('<%= order.id %>', 'huy')" 
+                                                        class="btn" style="padding: 5px 10px; font-size: 12px; background: #d63031; color: white;" title="Hủy đơn hàng">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            <% } else if (order.trang_thai === 'dang_giao') { %>
+                                                <!-- Nút hoàn thành giao hàng -->
+                                                <button data-order-id="<%= order.id %>" onclick="quickUpdateStatus('<%= order.id %>', 'da_giao')" 
+                                                        class="btn" style="padding: 5px 10px; font-size: 12px; background: #00b894; color: white;" title="Hoàn thành giao hàng">
+                                                    <i class="fas fa-check-double"></i>
+                                                </button>
+                                                <!-- Nút hủy đơn hàng (giao thất bại) -->
+                                                <button data-order-id="<%= order.id %>" onclick="quickUpdateStatus('<%= order.id %>', 'huy')" 
+                                                        class="btn" style="padding: 5px 10px; font-size: 12px; background: #d63031; color: white;" title="Hủy đơn hàng (giao thất bại)">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            <% } else if (order.trang_thai === 'da_giao') { %>
+                                                <!-- Đơn hàng đã hoàn thành -->
+                                                <span style="padding: 5px 10px; font-size: 12px; background: #dff0d8; color: #3c763d; border-radius: 3px;" title="Đơn hàng đã hoàn thành">
+                                                    <i class="fas fa-check-circle"></i> Hoàn thành
+                                                </span>
+                                            <% } else if (order.trang_thai === 'huy') { %>
+                                                <!-- Đơn hàng đã hủy -->
+                                                <span style="padding: 5px 10px; font-size: 12px; background: #f2dede; color: #a94442; border-radius: 3px;" title="Đơn hàng đã hủy">
+                                                    <i class="fas fa-ban"></i> Đã hủy
+                                                </span>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <% if (pagination.hasMore || pagination.currentPage > 1) { %>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                        <div>
+                            <% if (pagination.currentPage > 1) { %>
+                                <a href="?page=<%= pagination.currentPage - 1 %>&status=<%= currentFilters.status %>&search=<%= currentFilters.search %>&limit=<%= currentFilters.limit %>" 
+                                   class="btn">
+                                    <i class="fas fa-chevron-left"></i> Trang trước
+                                </a>
+                            <% } %>
+                        </div>
+                        <div>
+                            <span style="color: #666;">Trang <%= pagination.currentPage %></span>
+                        </div>
+                        <div>
+                            <% if (pagination.hasMore) { %>
+                                <a href="?page=<%= pagination.currentPage + 1 %>&status=<%= currentFilters.status %>&search=<%= currentFilters.search %>&limit=<%= currentFilters.limit %>" 
+                                   class="btn">
+                                    Trang sau <i class="fas fa-chevron-right"></i>
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                <% } %>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+// Hàm nhận xử lý đơn hàng
+async function assignOrder(orderId) {
+    if (!confirm('Bạn có chắc chắn muốn nhận xử lý đơn hàng này?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/employee/orders/${orderId}/assign`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Đã nhận xử lý đơn hàng thành công!');
+            location.reload();
+        } else {
+            alert('Lỗi: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Có lỗi xảy ra khi nhận xử lý đơn hàng');
+    }
+}
+
+// Hàm cập nhật trạng thái nhanh
+async function quickUpdateStatus(orderId, newStatus) {
+    // Xác nhận hành động
+    const statusLabels = {
+        'da_xac_nhan': 'xác nhận đơn hàng',
+        'dang_giao': 'bắt đầu giao hàng',
+        'da_giao': 'hoàn thành giao hàng',
+        'huy': 'hủy đơn hàng'
+    };
+    
+    const action = statusLabels[newStatus] || 'cập nhật trạng thái';
+    
+    if (!confirm(`Bạn có chắc chắn muốn ${action}?`)) {
+        return;
+    }
+    
+    // Thêm ghi chú cho việc hủy đơn hàng
+    let ghi_chu_nhan_vien = '';
+    if (newStatus === 'huy') {
+        ghi_chu_nhan_vien = prompt('Vui lòng nhập lý do hủy đơn hàng:');
+        if (ghi_chu_nhan_vien === null) return; // User cancelled
+        if (ghi_chu_nhan_vien.trim() === '') {
+            alert('Vui lòng nhập lý do hủy đơn hàng');
+            return;
+        }
+    }
+    
+    try {
+        const response = await fetch(`/employee/orders/${orderId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                trang_thai: newStatus,
+                ghi_chu_nhan_vien: ghi_chu_nhan_vien
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(result.message || 'Cập nhật trạng thái thành công!');
+            location.reload();
+        } else {
+            alert('Lỗi: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Có lỗi xảy ra khi cập nhật trạng thái');
+    }
+}
+</script>
+
+<style>
+/* Style cho các button hành động */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    opacity: 0.8;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+/* Responsive cho mobile */
+@media (max-width: 768px) {
+    .btn {
+        padding: 4px 8px !important;
+        font-size: 10px !important;
+    }
+    
+    .btn i {
+        font-size: 10px;
+    }
+    
+    td div {
+        flex-direction: column !important;
+        gap: 2px !important;
+    }
+}
+</style>

@@ -1,0 +1,289 @@
+const { promisePool } = require('../config/database');
+
+class HoaDon {
+    // Lấy tất cả hóa đơn
+    static async getAll() {
+        const [rows] = await promisePool.execute(`
+            SELECT hd.*, dh.id_tai_khoan, dh.trang_thai as trang_thai_don_hang,
+                   tk.ho_ten, tk.email, dh.ngay_dat
+            FROM hoa_don hd
+            LEFT JOIN don_hang dh ON hd.id_don_hang = dh.id
+            LEFT JOIN tai_khoan tk ON dh.id_tai_khoan = tk.id
+            ORDER BY hd.ngay_xuat DESC
+        `);
+        return rows;
+    }
+
+    // Lấy hóa đơn theo ID
+    static async findById(id) {
+        const [rows] = await promisePool.execute(`
+            SELECT hd.*, dh.id_tai_khoan, dh.trang_thai as trang_thai_don_hang,
+                   tk.ho_ten, tk.email, tk.so_dien_thoai, dh.ngay_dat, dh.tong_tien
+            FROM hoa_don hd
+            LEFT JOIN don_hang dh ON hd.id_don_hang = dh.id
+            LEFT JOIN tai_khoan tk ON dh.id_tai_khoan = tk.id
+            WHERE hd.id = ?
+        `, [id]);
+        return rows[0];
+    }
+
+    // Lấy hóa đơn theo đơn hàng
+    static async findByOrder(id_don_hang) {
+        const [rows] = await promisePool.execute(
+            'SELECT * FROM hoa_don WHERE id_don_hang = ?',
+            [id_don_hang]
+        );
+        return rows[0];
+    }
+
+    // Lấy hóa đơn theo khách hàng
+    static async getByCustomer(id_tai_khoan) {
+        const [rows] = await promisePool.execute(`
+            SELECT hd.*, dh.ngay_dat, dh.trang_thai as trang_thai_don_hang
+            FROM hoa_don hd
+            LEFT JOIN don_hang dh ON hd.id_don_hang = dh.id
+            WHERE dh.id_tai_khoan = ?
+            ORDER BY hd.ngay_xuat DESC
+        `, [id_tai_khoan]);
+        return rows;
+    }
+
+    // Tạo hóa đơn mới
+    static async create(data) {
+        const { id_don_hang, so_tien } = data;
+        
+        // Kiểm tra đã có hóa đơn cho đơn hàng này chưa
+        const existing = await this.findByOrder(id_don_hang);
+        if (existing) {
+            throw new Error('Đơn hàng này đã có hóa đơn');
+        }
+
+        const [result] = await promisePool.execute(
+            'INSERT INTO hoa_don (id_don_hang, so_tien) VALUES (?, ?)',
+            [id_don_hang, so_tien]
+        );
+        return result;
+    }
+
+    // Tự động tạo hóa đơn từ đơn hàng
+    static async createFromOrder(id_don_hang) {
+        const DonHang = require('./DonHang');
+        
+        // Lấy thông tin đơn hàng
+        const donHang = await DonHang.findById(id_don_hang);
+        if (!donHang) {
+            throw new Error('Không tìm thấy đơn hàng');
+        }
+
+        // Kiểm tra trạng thái đơn hàng
+        if (donHang.trang_thai !== 'da_giao') {
+            throw new Error('Chỉ có thể tạo hóa đơn cho đơn hàng đã giao');
+        }
+
+        return await this.create({
+            id_don_hang,
+            so_tien: donHang.tong_tien
+        });
+    }
+
+    // Cập nhật hóa đơn
+    static async update(id, data) {
+        const { so_tien } = data;
+        const [result] = await promisePool.execute(
+            'UPDATE hoa_don SET so_tien = ? WHERE id = ?',
+            [so_tien, id]
+        );
+        return result;
+    }
+
+    // Xóa hóa đơn
+    static async delete(id) {
+        const [result] = await promisePool.execute(
+            'DELETE FROM hoa_don WHERE id = ?',
+            [id]
+        );
+        return result;
+    }
+
+    // Lấy chi tiết hóa đơn với thông tin đơn hàng
+    static async getInvoiceDetails(id) {
+        const invoice = await this.findById(id);
+        if (!invoice) {
+            return null;
+        }
+
+        const DonHangChiTiet = require('./DonHangChiTiet');
+        const orderDetails = await DonHangChiTiet.getByOrder(invoice.id_don_hang);
+
+        return {
+            ...invoice,
+            chi_tiet: orderDetails
+        };
+    }
+
+    // Tính tổng doanh thu
+    static async getTotalRevenue(startDate = null, endDate = null) {
+        let query = 'SELECT SUM(so_tien) as total FROM hoa_don WHERE 1=1';
+        const params = [];
+
+        if (startDate) {
+            query += ' AND ngay_xuat >= ?';
+            params.push(startDate);
+        }
+
+        if (endDate) {
+            query += ' AND ngay_xuat <= ?';
+            params.push(endDate);
+        }
+
+        const [rows] = await promisePool.execute(query, params);
+        return rows[0].total || 0;
+    }
+
+    // Thống kê doanh thu theo tháng
+    static async getMonthlyRevenue(year = null) {
+        let query = `
+            SELECT 
+                MONTH(ngay_xuat) as thang,
+                YEAR(ngay_xuat) as nam,
+                SUM(so_tien) as doanh_thu,
+                COUNT(*) as so_hoa_don
+            FROM hoa_don
+            WHERE 1=1
+        `;
+        
+        const params = [];
+        
+        if (year) {
+            query += ' AND YEAR(ngay_xuat) = ?';
+            params.push(year);
+        }
+        
+        query += `
+            GROUP BY YEAR(ngay_xuat), MONTH(ngay_xuat)
+            ORDER BY nam DESC, thang DESC
+        `;
+        
+        const [rows] = await promisePool.execute(query, params);
+        return rows;
+    }
+
+    // Thống kê doanh thu theo ngày
+    static async getDailyRevenue(startDate, endDate) {
+        const [rows] = await promisePool.execute(`
+            SELECT 
+                DATE(ngay_xuat) as ngay,
+                SUM(so_tien) as doanh_thu,
+                COUNT(*) as so_hoa_don
+            FROM hoa_don
+            WHERE ngay_xuat BETWEEN ? AND ?
+            GROUP BY DATE(ngay_xuat)
+            ORDER BY ngay DESC
+        `, [startDate, endDate]);
+        return rows;
+    }
+
+    // Lấy hóa đơn theo khoảng thời gian
+    static async getByDateRange(startDate, endDate) {
+        const [rows] = await promisePool.execute(`
+            SELECT hd.*, dh.id_tai_khoan, tk.ho_ten, tk.email
+            FROM hoa_don hd
+            LEFT JOIN don_hang dh ON hd.id_don_hang = dh.id
+            LEFT JOIN tai_khoan tk ON dh.id_tai_khoan = tk.id
+            WHERE hd.ngay_xuat BETWEEN ? AND ?
+            ORDER BY hd.ngay_xuat DESC
+        `, [startDate, endDate]);
+        return rows;
+    }
+
+    // Đếm số hóa đơn
+    static async count(startDate = null, endDate = null) {
+        let query = 'SELECT COUNT(*) as count FROM hoa_don WHERE 1=1';
+        const params = [];
+
+        if (startDate) {
+            query += ' AND ngay_xuat >= ?';
+            params.push(startDate);
+        }
+
+        if (endDate) {
+            query += ' AND ngay_xuat <= ?';
+            params.push(endDate);
+        }
+
+        const [rows] = await promisePool.execute(query, params);
+        return rows[0].count;
+    }
+
+    // Lấy hóa đơn có giá trị cao nhất
+    static async getHighestValueInvoices(limit = 10) {
+        const [rows] = await promisePool.execute(`
+            SELECT hd.*, dh.id_tai_khoan, tk.ho_ten, tk.email
+            FROM hoa_don hd
+            LEFT JOIN don_hang dh ON hd.id_don_hang = dh.id
+            LEFT JOIN tai_khoan tk ON dh.id_tai_khoan = tk.id
+            ORDER BY hd.so_tien DESC
+            LIMIT ?
+        `, [limit]);
+        return rows;
+    }
+
+    // Thống kê khách hàng có hóa đơn nhiều nhất
+    static async getTopCustomers(limit = 10) {
+        const [rows] = await promisePool.execute(`
+            SELECT tk.id, tk.ho_ten, tk.email,
+                   COUNT(hd.id) as so_hoa_don,
+                   SUM(hd.so_tien) as tong_chi_tieu,
+                   AVG(hd.so_tien) as chi_tieu_trung_binh
+            FROM hoa_don hd
+            LEFT JOIN don_hang dh ON hd.id_don_hang = dh.id
+            LEFT JOIN tai_khoan tk ON dh.id_tai_khoan = tk.id
+            GROUP BY tk.id
+            ORDER BY tong_chi_tieu DESC
+            LIMIT ?
+        `, [limit]);
+        return rows;
+    }
+
+    // Tự động tạo hóa đơn cho các đơn hàng đã giao mà chưa có hóa đơn
+    static async autoCreateInvoices() {
+        const [orders] = await promisePool.execute(`
+            SELECT dh.id, dh.tong_tien
+            FROM don_hang dh
+            LEFT JOIN hoa_don hd ON dh.id = hd.id_don_hang
+            WHERE dh.trang_thai = 'da_giao' AND hd.id IS NULL
+        `);
+
+        const results = [];
+        for (const order of orders) {
+            try {
+                const result = await this.create({
+                    id_don_hang: order.id,
+                    so_tien: order.tong_tien
+                });
+                results.push({ orderId: order.id, success: true, invoiceId: result.insertId });
+            } catch (error) {
+                results.push({ orderId: order.id, success: false, error: error.message });
+            }
+        }
+
+        return results;
+    }
+
+    // Xuất báo cáo hóa đơn
+    static async generateReport(startDate, endDate) {
+        const invoices = await this.getByDateRange(startDate, endDate);
+        const totalRevenue = await this.getTotalRevenue(startDate, endDate);
+        const invoiceCount = await this.count(startDate, endDate);
+
+        return {
+            period: { startDate, endDate },
+            totalRevenue,
+            invoiceCount,
+            averageInvoiceValue: invoiceCount > 0 ? totalRevenue / invoiceCount : 0,
+            invoices
+        };
+    }
+}
+
+module.exports = HoaDon;

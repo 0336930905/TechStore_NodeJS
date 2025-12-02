@@ -1,0 +1,176 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/categories"><i class="fas fa-folder-open"></i> Danh mục</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Tạo mới</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-folder-plus text-success me-2"></i>
+                Tạo danh mục mới
+            </h2>
+            <p class="text-muted mb-0">Thêm danh mục sản phẩm mới vào hệ thống</p>
+        </div>
+        <a href="/admin/categories" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <!-- Create Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Thông tin danh mục
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Info Alert -->
+                    <div class="alert alert-info border-0 mb-4" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle fa-2x me-3"></i>
+                            <div>
+                                <h6 class="alert-heading mb-1">Lưu ý khi tạo danh mục</h6>
+                                <p class="mb-0">
+                                    Tên danh mục nên ngắn gọn, dễ hiểu và phản ánh đúng nhóm sản phẩm.
+                                    Ví dụ: "Áo thun", "Quần jeans", "Giày dép"...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form action="/admin/categories/create" method="POST" class="needs-validation" novalidate>
+                        <!-- Tên danh mục -->
+                        <div class="mb-4">
+                            <label for="ten_danh_muc" class="form-label fw-semibold">
+                                <i class="fas fa-folder text-muted me-2"></i>
+                                Tên danh mục <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">
+                                    <i class="fas fa-tag"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="ten_danh_muc" 
+                                       name="ten_danh_muc" 
+                                       placeholder="Nhập tên danh mục (VD: Áo thun nam)"
+                                       maxlength="100"
+                                       required>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập tên danh mục
+                                </div>
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Tên danh mục tối đa 100 ký tự, nên sử dụng từ khóa dễ tìm kiếm
+                            </div>
+                        </div>
+
+                        <!-- Examples -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-lightbulb text-warning me-2"></i>
+                                Gợi ý tên danh mục:
+                            </label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="setCategory('Áo thun')">
+                                    <i class="fas fa-tshirt me-1"></i>Áo thun
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="setCategory('Quần jeans')">
+                                    <i class="fas fa-user-tie me-1"></i>Quần jeans
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="setCategory(' áo thể thao')">
+                                    <i class="fas fa-running me-1"></i>Áo thể thao
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="setCategory('Áo khoác')">
+                                    <i class="fas fa-glasses me-1"></i>Áo khoác
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="setCategory('Quần tây')">
+                                    <i class="fas fa-shopping-bag me-1"></i>Quần tây
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="mb-4">
+                            <div class="card bg-light border-0">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-eye me-2"></i>
+                                        Xem trước danh mục
+                                    </h6>
+                                    <div class="d-flex align-items-center">
+                                        <div class="category-preview-icon me-3">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                <i class="fas fa-folder fa-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold" id="preview-name">Tên danh mục sẽ hiển thị ở đây</div>
+                                            <small class="text-muted">0 sản phẩm</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/admin/categories" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save me-2"></i>Tạo danh mục
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set suggested category name
+function setCategory(name) {
+    document.getElementById('ten_danh_muc').value = name;
+    document.getElementById('ten_danh_muc').focus();
+    updatePreview();
+}
+
+// Update preview
+function updatePreview() {
+    const name = document.getElementById('ten_danh_muc').value;
+    document.getElementById('preview-name').textContent = name || 'Tên danh mục sẽ hiển thị ở đây';
+}
+
+// Form validation
+(function() {
+    'use strict';
+    
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            form.classList.add('was-validated');
+        }, false);
+    });
+    
+    // Real-time preview update
+    document.getElementById('ten_danh_muc').addEventListener('input', updatePreview);
+})();
+</script>

@@ -1,0 +1,432 @@
+<div class="content-area">
+    <!-- Header -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 style="color: #333; margin-bottom: 0;">
+            <i class="fas fa-file-invoice"></i> <%= title %>
+        </h1>
+        <a href="/employee/orders" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <% if (order) { %>
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <!-- Thông tin đơn hàng -->
+        <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+            <h3 style="color: #333; margin-bottom: 20px; border-bottom: 2px solid #74b9ff; padding-bottom: 10px;">
+                <i class="fas fa-info-circle"></i> Thông tin đơn hàng
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                <div>
+                    <label style="color: #666; font-weight: 600; display: block; margin-bottom: 5px;">Mã đơn hàng:</label>
+                    <span style="font-size: 18px; font-weight: 700; color: #333;">#<%= order.id %></span>
+                </div>
+                <div>
+                    <label style="color: #666; font-weight: 600; display: block; margin-bottom: 5px;">Ngày đặt:</label>
+                    <span style="font-size: 16px; color: #333;"><%= order.ngay_dat_formatted %></span>
+                </div>
+                <div>
+                    <label style="color: #666; font-weight: 600; display: block; margin-bottom: 5px;">Tên người nhận:</label>
+                    <span style="font-size: 16px; color: #333;"><%= order.ho_ten %></span>
+                </div>
+                <div>
+                    <label style="color: #666; font-weight: 600; display: block; margin-bottom: 5px;">Số điện thoại:</label>
+                    <span style="font-size: 16px; color: #333;"><%= order.so_dien_thoai %></span>
+                </div>
+                <div>
+                    <label style="color: #666; font-weight: 600; display: block; margin-bottom: 5px;">Khách hàng:</label>
+                    <span style="font-size: 16px; color: #333;"><%= order.ten_khach_hang || 'Khách vãng lai' %></span>
+                </div>
+                <div>
+                    <label style="color: #666; font-weight: 600; display: block; margin-bottom: 5px;">Email:</label>
+                    <span style="font-size: 16px; color: #333;"><%= order.email_khach_hang || 'Không có' %></span>
+                </div>
+                <div>
+                    <label style="color: #666; font-weight: 600; display: block; margin-bottom: 5px;">Trạng thái:</label>
+                    <span class="status-badge status-<%= OrderHelpers.getStatusClass(order.trang_thai) %>">
+                        <%= OrderHelpers.getStatusLabel(order.trang_thai) %>
+                    </span>
+                </div>
+                <div>
+                    <label style="color: #666; font-weight: 600; display: block; margin-bottom: 5px;">Phương thức thanh toán:</label>
+                    <span style="font-size: 16px; color: #333;">
+                        <% if (order.phuong_thuc_thanh_toan === 'cod') { %>
+                            <i class="fas fa-money-bill-wave"></i> Thanh toán khi nhận hàng
+                        <% } else if (order.phuong_thuc_thanh_toan === 'bank_transfer') { %>
+                            <i class="fas fa-university"></i> Chuyển khoản ngân hàng
+                        <% } else if (order.phuong_thuc_thanh_toan === 'momo') { %>
+                            <i class="fas fa-mobile-alt"></i> Ví MoMo
+                        <% } else { %>
+                            <%= order.phuong_thuc_thanh_toan || 'Không xác định' %>
+                        <% } %>
+                    </span>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <label style="color: #666; font-weight: 600; display: block; margin-bottom: 10px;">Địa chỉ giao hàng:</label>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #74b9ff;">
+                    <%= order.dia_chi || 'Chưa có địa chỉ' %>
+                </div>
+            </div>
+
+            <% if (order.ghi_chu) { %>
+            <div style="margin-bottom: 30px;">
+                <label style="color: #666; font-weight: 600; display: block; margin-bottom: 10px;">Ghi chú đơn hàng:</label>
+                <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    <%= order.ghi_chu %>
+                </div>
+            </div>
+            <% } %>
+
+            <% if (order.ten_nhan_vien_xu_ly) { %>
+            <div style="margin-bottom: 30px;">
+                <label style="color: #666; font-weight: 600; display: block; margin-bottom: 10px;">Nhân viên xử lý:</label>
+                <div style="background: #d1eddd; padding: 15px; border-radius: 8px; border-left: 4px solid #00b894;">
+                    <strong><%= order.ten_nhan_vien_xu_ly %></strong>
+                    <% if (order.ngay_xu_ly_formatted) { %>
+                        <br><small>Thời gian xử lý: <%= order.ngay_xu_ly_formatted %></small>
+                    <% } %>
+                    <% if (order.ghi_chu_nhan_vien) { %>
+                        <br><em>"<%= order.ghi_chu_nhan_vien %>"</em>
+                    <% } %>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- Danh sách sản phẩm -->
+            <h3 style="color: #333; margin-bottom: 20px; border-bottom: 2px solid #74b9ff; padding-bottom: 10px;">
+                <i class="fas fa-shopping-cart"></i> Danh sách sản phẩm
+            </h3>
+            
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>                            <tr style="border-bottom: 1px solid #dee2e6;">
+                                <th style="padding: 15px; text-align: left; border-bottom: 2px solid #dee2e6;">Sản phẩm</th>
+                                <th style="padding: 15px; text-align: center; border-bottom: 2px solid #dee2e6;">Kích thước</th>
+                                <th style="padding: 15px; text-align: center; border-bottom: 2px solid #dee2e6;">Số lượng</th>
+                                <th style="padding: 15px; text-align: right; border-bottom: 2px solid #dee2e6;">Đơn giá</th>
+                                <th style="padding: 15px; text-align: right; border-bottom: 2px solid #dee2e6;">Thành tiền</th>
+                            </tr>
+                    </thead>
+                    <tbody>
+                        <% if (orderItems && orderItems.length > 0) { %>
+                            <% orderItems.forEach(item => { %>
+                                <tr>
+                                    <td style="padding: 15px; border-bottom: 1px solid #dee2e6;">
+                                        <div style="display: flex; align-items: center;">
+                                            <% if (item.duong_dan_hinh) { %>
+                                                <img src="<%= item.duong_dan_hinh %>" 
+                                                     style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; margin-right: 10px;"
+                                                     alt="<%= item.ten_san_pham %>">
+                                            <% } else { %>
+                                                <div style="width: 50px; height: 50px; background: #f8f9fa; border: 2px dashed #dee2e6; border-radius: 5px; margin-right: 10px; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="fas fa-image" style="color: #adb5bd;"></i>
+                                                </div>
+                                            <% } %>
+                                            <span style="font-weight: 600;"><%= item.ten_san_pham %></span>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 15px; text-align: center; border-bottom: 1px solid #dee2e6;">
+                                        <span style="background: #e9ecef; padding: 5px 10px; border-radius: 15px; font-size: 12px;">
+                                            <%= item.ten_kich_thuoc || 'Không có' %>
+                                        </span>
+                                    </td>
+                                    <td style="padding: 15px; text-align: center; border-bottom: 1px solid #dee2e6;">
+                                        <span style="background: #74b9ff; color: white; padding: 5px 10px; border-radius: 15px; font-weight: 600;">
+                                            <%= item.so_luong %>
+                                        </span>
+                                    </td>
+                                    <td style="padding: 15px; text-align: right; border-bottom: 1px solid #dee2e6; color: #333; font-weight: 600;">
+                                        <%= OrderHelpers.formatCurrency(item.gia) %>
+                                    </td>
+                                    <td style="padding: 15px; text-align: right; border-bottom: 1px solid #dee2e6; color: #00b894; font-weight: 700;">
+                                        <%= OrderHelpers.formatCurrency(item.so_luong * item.gia) %>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="5" style="padding: 30px; text-align: center; color: #666;">
+                                    Không có sản phẩm nào trong đơn hàng này
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tổng tiền -->
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #dee2e6;">
+                <div style="text-align: right;">
+                    <% if (order.phi_van_chuyen && order.phi_van_chuyen > 0) { %>
+                        <div style="margin-bottom: 10px;">
+                            <span style="font-size: 16px; color: #666;">Phí vận chuyển: </span>
+                            <span style="font-size: 16px; font-weight: 600; color: #333;">
+                                <%= OrderHelpers.formatCurrency(order.phi_van_chuyen) %>
+                            </span>
+                        </div>
+                    <% } %>
+                    <span style="font-size: 20px; font-weight: 700; color: #333;">Tổng tiền: </span>
+                    <span style="font-size: 24px; font-weight: 700; color: #00b894;">
+                        <%= OrderHelpers.formatCurrency(order.tong_tien) %>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hành động -->
+        <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); height: fit-content;">
+            <h3 style="color: #333; margin-bottom: 20px; border-bottom: 2px solid #74b9ff; padding-bottom: 10px;">
+                <i class="fas fa-cogs"></i> Cập nhật trạng thái
+            </h3>
+            
+            <form onsubmit="updateOrderStatus(event)" style="margin-bottom: 30px;">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #555;">Trạng thái hiện tại:</label>
+                    <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 15px;">
+                        <span class="status-badge status-<%= OrderHelpers.getStatusClass(order.trang_thai) %>">
+                            <%= OrderHelpers.getStatusLabel(order.trang_thai) %>
+                        </span>
+                    </div>
+                    
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #555;">Chuyển sang trạng thái:</label>
+                    <select id="newStatus" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                        <option value="">-- Chọn trạng thái mới --</option>
+                        <% 
+                        // Define valid transitions based on current status
+                        let validTransitions = {};
+                        validTransitions['cho_xac_nhan'] = [
+                            { value: 'da_xac_nhan', label: 'Xác nhận đơn hàng', class: 'success' },
+                            { value: 'huy', label: 'Hủy đơn hàng', class: 'danger' }
+                        ];
+                        validTransitions['da_xac_nhan'] = [
+                            { value: 'dang_giao', label: 'Bắt đầu giao hàng', class: 'primary' },
+                            { value: 'huy', label: 'Hủy đơn hàng', class: 'danger' }
+                        ];
+                        validTransitions['dang_giao'] = [
+                            { value: 'da_giao', label: 'Hoàn thành giao hàng', class: 'success' },
+                            { value: 'huy', label: 'Hủy đơn hàng (giao thất bại)', class: 'danger' }
+                        ];
+                        validTransitions['da_giao'] = []; // No more transitions
+                        validTransitions['huy'] = []; // No more transitions
+                        
+                        const currentTransitions = validTransitions[order.trang_thai] || [];
+                        %>
+                        
+                        <% if (currentTransitions.length === 0) { %>
+                            <option value="" disabled>Không thể thay đổi trạng thái này</option>
+                        <% } else { %>
+                            <% currentTransitions.forEach(transition => { %>
+                                <option value="<%= transition.value %>" data-class="<%= transition.class %>">
+                                    <%= transition.label %>
+                                </option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #555;">Ghi chú nhân viên:</label>
+                    <textarea id="employeeNote" placeholder="Thêm ghi chú về việc xử lý đơn hàng..."
+                              style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; min-height: 80px; resize: vertical;"></textarea>
+                </div>
+                
+                <% if (currentTransitions.length > 0) { %>
+                    <button type="submit" id="updateStatusBtn" 
+                            style="width: 100%; background: #6c757d; color: white; border: none; padding: 15px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;"
+                            disabled>
+                        <i class="fas fa-sync-alt"></i> Cập nhật trạng thái
+                    </button>
+                <% } else { %>
+                    <div style="padding: 15px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; text-align: center; color: #6c757d;">
+                        <i class="fas fa-info-circle"></i> 
+                        <% if (order.trang_thai === 'da_giao') { %>
+                            Đơn hàng đã hoàn thành
+                        <% } else if (order.trang_thai === 'huy') { %>
+                            Đơn hàng đã bị hủy
+                        <% } else { %>
+                            Không thể thay đổi trạng thái
+                        <% } %>
+                    </div>
+                <% } %>
+            </form>
+
+            <div style="border-top: 1px solid #dee2e6; padding-top: 20px;">
+                <h4 style="color: #333; margin-bottom: 10px;">Lịch sử trạng thái</h4>
+                <div style="color: #666; font-size: 14px;">
+                    <div style="padding: 8px 0; border-bottom: 1px solid #f0f0f0;">
+                        <strong>Hiện tại:</strong> <%= OrderHelpers.getStatusLabel(order.trang_thai) %>
+                        <br>
+                        <small>Cập nhật: <%= order.ngay_dat_formatted %></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } else { %>
+    <div style="text-align: center; padding: 50px; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #fdcb6e; margin-bottom: 20px;"></i>
+        <h3 style="color: #333; margin-bottom: 10px;">Không tìm thấy đơn hàng</h3>
+        <p style="color: #666;">Đơn hàng này không tồn tại hoặc đã bị xóa.</p>
+    </div>
+    <% } %>
+</div>
+
+<script>
+// Enable/disable update button based on status selection
+document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('newStatus');
+    const updateBtn = document.getElementById('updateStatusBtn');
+    
+    if (statusSelect && updateBtn) {
+        statusSelect.addEventListener('change', function() {
+            updateBtn.disabled = !this.value;
+            
+            // Update button style based on selection
+            if (this.value) {
+                const selectedOption = this.options[this.selectedIndex];
+                const btnClass = selectedOption.dataset.class;
+                
+                // Update button color based on action type
+                if (btnClass === 'success') {
+                    updateBtn.style.background = 'linear-gradient(135deg, #00b894 0%, #00a085 100%)';
+                } else if (btnClass === 'danger') {
+                    updateBtn.style.background = 'linear-gradient(135deg, #d63031 0%, #b71c1c 100%)';
+                } else if (btnClass === 'primary') {
+                    updateBtn.style.background = 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)';
+                } else {
+                    updateBtn.style.background = 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)';
+                }
+            } else {
+                updateBtn.style.background = '#6c757d';
+            }
+        });
+    }
+});
+
+async function updateOrderStatus(event) {
+    event.preventDefault();
+    
+    const newStatus = document.getElementById('newStatus').value;
+    const employeeNote = document.getElementById('employeeNote').value;
+    const orderId = '<%= order ? order.id : "" %>';
+    
+    if (!orderId) {
+        alert('Không tìm thấy mã đơn hàng');
+        return;
+    }
+    
+    if (!newStatus) {
+        alert('Vui lòng chọn trạng thái mới');
+        return;
+    }
+    
+    // Show confirmation for important actions
+    const statusLabel = document.getElementById('newStatus').options[document.getElementById('newStatus').selectedIndex].text;
+    if (!confirm(`Bạn có chắc chắn muốn ${statusLabel.toLowerCase()}?`)) {
+        return;
+    }
+    
+    const updateBtn = document.getElementById('updateStatusBtn');
+    const originalText = updateBtn.innerHTML;
+    
+    try {
+        // Show loading state
+        updateBtn.disabled = true;
+        updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang cập nhật...';
+        
+        const response = await fetch(`/employee/orders/${orderId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                trang_thai: newStatus,
+                ghi_chu_nhan_vien: employeeNote
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Cập nhật trạng thái thành công!');
+            location.reload();
+        } else {
+            alert('Lỗi: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Có lỗi xảy ra khi cập nhật trạng thái');
+    } finally {
+        // Restore button state
+        updateBtn.disabled = false;
+        updateBtn.innerHTML = originalText;
+    }
+}
+</script>
+
+<style>
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-pending {
+    background: #fdcb6e;
+    color: #d63031;
+}
+
+.status-confirmed {
+    background: #74b9ff;
+    color: white;
+}
+
+.status-processing {
+    background: #fd79a8;
+    color: white;
+}
+
+.status-shipping {
+    background: #fdcb6e;
+    color: #e17055;
+}
+
+.status-completed {
+    background: #00b894;
+    color: white;
+}
+
+.status-cancelled {
+    background: #636e72;
+    color: white;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    color: white;
+    text-decoration: none;
+}
+</style>

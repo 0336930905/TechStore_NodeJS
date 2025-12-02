@@ -1,0 +1,148 @@
+use ban_quan_ao;
+-- Bảng người dùng (tai_khoan)
+CREATE TABLE tai_khoan (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    mat_khau VARCHAR(255) NOT NULL,
+    ho_ten VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    so_dien_thoai VARCHAR(20),
+    vai_tro ENUM('quan_tri', 'nhan_vien', 'khach_hang') NOT NULL,
+    ngay_tao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    trang_thai_tai_khoan,
+    ly_do_khoa
+);
+
+
+-- Bảng danh mục sản phẩm (danh_muc)
+CREATE TABLE danh_muc (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ten_danh_muc VARCHAR(100) NOT NULL
+   
+);
+
+-- Bảng sản phẩm (san_pham)
+CREATE TABLE san_pham (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ten_san_pham VARCHAR(255) NOT NULL,
+    id_danh_muc INT,
+    mo_ta TEXT,
+    gia DECIMAL(12,2) NOT NULL,
+    ngay_tao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_danh_muc) REFERENCES danh_muc(id)
+);
+
+-- Bảng kích thước (kich_thuoc)
+CREATE TABLE kich_thuoc (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ten_kich_thuoc VARCHAR(50) NOT NULL
+);
+
+-- Liên kết nhiều-nhiều giữa sản phẩm và kích thước (san_pham_kich_thuoc)
+CREATE TABLE san_pham_kich_thuoc (
+    id_san_pham INT,
+    id_kich_thuoc INT,
+    PRIMARY KEY (id_san_pham, id_kich_thuoc),
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id),
+    FOREIGN KEY (id_kich_thuoc) REFERENCES kich_thuoc(id)
+);
+
+-- Bảng kho (quan_ly_kho)
+CREATE TABLE quan_ly_kho (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_san_pham INT,
+    id_kich_thuoc INT,
+    so_luong INT NOT NULL DEFAULT 0,
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id),
+    FOREIGN KEY (id_kich_thuoc) REFERENCES kich_thuoc(id)
+);
+
+-- Bảng giỏ hàng (gio_hang)
+CREATE TABLE gio_hang (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_tai_khoan INT,
+    ngay_tao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_tai_khoan) REFERENCES tai_khoan(id)
+);
+
+-- Sản phẩm trong giỏ hàng (gio_hang_chi_tiet)
+CREATE TABLE gio_hang_chi_tiet (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_gio_hang INT,
+    id_san_pham INT,
+    id_kich_thuoc INT,
+    so_luong INT NOT NULL,
+    FOREIGN KEY (id_gio_hang) REFERENCES gio_hang(id),
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id),
+    FOREIGN KEY (id_kich_thuoc) REFERENCES kich_thuoc(id)
+);
+
+-- Đơn hàng (don_hang)
+CREATE TABLE don_hang (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_tai_khoan INT,
+    ngay_dat DATETIME DEFAULT CURRENT_TIMESTAMP,
+    trang_thai ENUM('cho_xac_nhan', 'da_xac_nhan', 'dang_giao', 'da_giao', 'huy') NOT NULL,
+    tong_tien DECIMAL(12,2) NOT NULL,
+    FOREIGN KEY (id_tai_khoan) REFERENCES tai_khoan(id)
+);
+
+-- Chi tiết đơn hàng (don_hang_chi_tiet)
+CREATE TABLE don_hang_chi_tiet (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_don_hang INT,
+    id_san_pham INT,
+    id_kich_thuoc INT,
+    so_luong INT NOT NULL,
+    gia DECIMAL(12,2) NOT NULL,
+    FOREIGN KEY (id_don_hang) REFERENCES don_hang(id),
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id),
+    FOREIGN KEY (id_kich_thuoc) REFERENCES kich_thuoc(id)
+);
+
+-- Hóa đơn (hoa_don)
+CREATE TABLE hoa_don (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_don_hang INT,
+    ngay_xuat DATETIME DEFAULT CURRENT_TIMESTAMP,
+    so_tien DECIMAL(12,2) NOT NULL,
+    FOREIGN KEY (id_don_hang) REFERENCES don_hang(id)
+);
+
+-- Sản phẩm yêu thích (san_pham_yeu_thich)
+CREATE TABLE san_pham_yeu_thich (
+    id_tai_khoan INT,
+    id_san_pham INT,
+    PRIMARY KEY (id_tai_khoan, id_san_pham),
+    FOREIGN KEY (id_tai_khoan) REFERENCES tai_khoan(id),
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id)
+);
+
+-- Khuyến mãi (khuyen_mai)
+CREATE TABLE khuyen_mai (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ten_khuyen_mai VARCHAR(100) NOT NULL,
+    phan_tram_giam DECIMAL(5,2),
+    ngay_bat_dau DATE,
+    ngay_ket_thuc DATE
+);
+
+-- Khuyến mãi áp dụng cho sản phẩm (khuyen_mai_san_pham)
+CREATE TABLE khuyen_mai_san_pham (
+    id_khuyen_mai INT,
+    id_san_pham INT,
+    PRIMARY KEY (id_khuyen_mai, id_san_pham),
+    FOREIGN KEY (id_khuyen_mai) REFERENCES khuyen_mai(id),
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id)
+);
+
+-- Đánh giá & bình luận (danh_gia)
+CREATE TABLE danh_gia (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_san_pham INT,
+    id_tai_khoan INT,
+    diem INT CHECK (diem >=1 AND diem <=5),
+    binh_luan TEXT,
+    ngay_tao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id),
+    FOREIGN KEY (id_tai_khoan) REFERENCES tai_khoan(id)
+);

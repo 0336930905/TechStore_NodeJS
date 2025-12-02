@@ -1,0 +1,392 @@
+<!-- admin/reviews/index.ejs -->
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">Quản lý đánh giá</h4>
+                <div class="page-title-right">
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="/admin/reviews/statistics" class="btn btn-soft-info btn-sm">
+                            <i class="ri-pie-chart-line me-1"></i> Thống kê
+                        </a>
+                        <a href="/admin/reviews/export?format=csv" class="btn btn-soft-success btn-sm">
+                            <i class="ri-download-line me-1"></i> Xuất CSV
+                        </a>
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard">Dashboard</a></li>
+                            <li class="breadcrumb-item active">Đánh giá</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo -->
+    <% if (success) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+    
+    <% if (error) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">Tổng đánh giá</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value" data-target="<%= totalReviews %>"><%= totalReviews %></span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0 text-end dash-widget">
+                            <div id="mini-chart1" data-colors='["--bs-primary"]' class="apex-charts"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">Điểm trung bình</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value" data-target="<%= avgRating %>"><%= avgRating %></span>
+                                <small class="text-muted">/5.0</small>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0 text-end dash-widget">
+                            <div class="text-warning">
+                                <% for(let i = 1; i <= 5; i++) { %>
+                                    <% if (i <= Math.round(avgRating)) { %>
+                                        <i class="fas fa-star"></i>
+                                    <% } else { %>
+                                        <i class="far fa-star"></i>
+                                    <% } %>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">5 sao</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value" data-target="<%= ratingStats[5] %>"><%= ratingStats[5] %></span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0 text-end dash-widget">
+                            <div class="text-success">
+                                <i class="fas fa-star"></i> 5
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">1 sao</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value" data-target="<%= ratingStats[1] %>"><%= ratingStats[1] %></span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0 text-end dash-widget">
+                            <div class="text-danger">
+                                <i class="fas fa-star"></i> 1
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <form method="GET" action="/admin/reviews">
+                                <div class="search-box">
+                                    <input type="text" name="search" class="form-control search" 
+                                           placeholder="Tìm kiếm đánh giá..." value="<%= searchKeyword %>">
+                                    <i class="ri-search-line search-icon"></i>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-3">
+                            <form method="GET" action="/admin/reviews">
+                                <select name="rating" class="form-select" onchange="this.form.submit()">
+                                    <option value="">Tất cả điểm</option>
+                                    <option value="5" <%= selectedRating == '5' ? 'selected' : '' %>>5 sao</option>
+                                    <option value="4" <%= selectedRating == '4' ? 'selected' : '' %>>4 sao</option>
+                                    <option value="3" <%= selectedRating == '3' ? 'selected' : '' %>>3 sao</option>
+                                    <option value="2" <%= selectedRating == '2' ? 'selected' : '' %>>2 sao</option>
+                                    <option value="1" <%= selectedRating == '1' ? 'selected' : '' %>>1 sao</option>
+                                </select>
+                            </form>
+                        </div>
+                        <div class="col-md-auto ms-auto">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-muted">Tổng: <%= totalReviews %> đánh giá</span>
+                                <a href="/admin/reviews/statistics" class="btn btn-soft-primary">
+                                    <i class="ri-bar-chart-line align-bottom me-1"></i> Thống kê
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <% if (reviews && reviews.length > 0) { %>
+                        <div class="table-responsive table-card mb-1">
+                            <table class="table align-middle table-nowrap" id="reviewTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Sản phẩm</th>
+                                        <th scope="col">Người đánh giá</th>
+                                        <th scope="col">Điểm</th>
+                                        <th scope="col">Bình luận</th>
+                                        <th scope="col">Ngày tạo</th>
+                                        <th scope="col">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="list form-check-all">
+                                    <% reviews.forEach(function(review) { %>
+                                    <tr>
+                                        <td><%= review.id %></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-grow-1 ms-2">
+                                                    <h6 class="fs-14 mb-1"><%= review.ten_san_pham %></h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-xs">
+                                                    <div class="avatar-title bg-soft-primary text-primary rounded-circle">
+                                                        <%= review.ho_ten.charAt(0).toUpperCase() %>
+                                                    </div>
+                                                </div>
+                                                <div class="flex-grow-1 ms-2">
+                                                    <h6 class="fs-14 mb-0"><%= review.ho_ten %></h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-warning-subtle text-warning fs-12">
+                                                    <i class="fas fa-star"></i> <%= review.diem %>
+                                                </span>
+                                                <div class="text-warning ms-2">
+                                                    <% for(let i = 1; i <= 5; i++) { %>
+                                                        <% if (i <= review.diem) { %>
+                                                            <i class="fas fa-star"></i>
+                                                        <% } else { %>
+                                                            <i class="far fa-star"></i>
+                                                        <% } %>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="text-truncate" style="max-width: 200px;" title="<%= review.binh_luan || 'Không có bình luận' %>">
+                                                <%= review.binh_luan || 'Không có bình luận' %>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="text-muted">
+                                                <%= new Date(review.ngay_tao).toLocaleDateString('vi-VN') %>
+                                                <small class="d-block">
+                                                    <%= new Date(review.ngay_tao).toLocaleTimeString('vi-VN') %>
+                                                </small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex gap-2">
+                                                <a href="/admin/reviews/<%= review.id %>" class="btn btn-sm btn-soft-primary">
+                                                    <i class="ri-eye-fill align-bottom"></i>
+                                                </a>
+                                                <a href="/admin/reviews/delete/<%= review.id %>" 
+                                                   class="btn btn-sm btn-soft-danger" 
+                                                   onclick="return confirm('Bạn có chắc chắn muốn xóa đánh giá này?')">
+                                                    <i class="ri-delete-bin-fill align-bottom"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <% if (pagination.totalPages > 1) { %>
+                        <div class="row g-0 text-center text-sm-start align-items-center mb-3">
+                            <div class="col-sm-6">
+                                <div>
+                                    <p class="mb-sm-0 text-muted">
+                                        Hiển thị <span class="fw-semibold"><%= ((pagination.currentPage - 1) * 20) + 1 %></span> 
+                                        đến <span class="fw-semibold"><%= Math.min(pagination.currentPage * 20, totalReviews) %></span> 
+                                        trong tổng số <span class="fw-semibold text-decoration-underline"><%= totalReviews %></span> kết quả
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <ul class="pagination pagination-separated justify-content-center justify-content-sm-end mb-sm-0">
+                                    <% if (pagination.hasPrev) { %>
+                                        <li class="page-item">
+                                            <a href="?page=<%= pagination.prevPage %><%= searchKeyword ? '&search=' + searchKeyword : '' %><%= selectedRating ? '&rating=' + selectedRating : '' %>" class="page-link">Trước</a>
+                                        </li>
+                                    <% } %>
+                                    
+                                    <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+                                        <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+                                            <a href="?page=<%= i %><%= searchKeyword ? '&search=' + searchKeyword : '' %><%= selectedRating ? '&rating=' + selectedRating : '' %>" class="page-link"><%= i %></a>
+                                        </li>
+                                    <% } %>
+                                    
+                                    <% if (pagination.hasNext) { %>
+                                        <li class="page-item">
+                                            <a href="?page=<%= pagination.nextPage %><%= searchKeyword ? '&search=' + searchKeyword : '' %><%= selectedRating ? '&rating=' + selectedRating : '' %>" class="page-link">Tiếp</a>
+                                        </li>
+                                    <% } %>
+                                </ul>
+                            </div>
+                        </div>
+                        <% } %>
+                    <% } else { %>
+                        <div class="noresult">
+                            <div class="text-center">
+                                <lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop" colors="primary:#121331,secondary:#08a88a" style="width:75px;height:75px"></lord-icon>
+                                <h5 class="mt-2">Không tìm thấy đánh giá nào</h5>
+                                <p class="text-muted mb-0">Hiện tại chưa có đánh giá nào trong hệ thống.</p>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar với đánh giá gần đây và sản phẩm được đánh giá cao -->
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="card-header align-items-center d-flex">
+                    <h4 class="card-title mb-0 flex-grow-1">Đánh giá gần đây</h4>
+                </div>
+                <div class="card-body">
+                    <% if (recentReviews && recentReviews.length > 0) { %>
+                        <% recentReviews.forEach(function(review) { %>
+                        <div class="d-flex mb-3 pb-3 border-bottom">
+                            <div class="avatar-xs me-3">
+                                <div class="avatar-title bg-soft-primary text-primary rounded-circle">
+                                    <%= review.ho_ten.charAt(0).toUpperCase() %>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="fs-14 mb-1"><%= review.ho_ten %></h6>
+                                <p class="text-muted mb-1"><%= review.ten_san_pham %></p>
+                                <div class="text-warning mb-1">
+                                    <% for(let i = 1; i <= 5; i++) { %>
+                                        <% if (i <= review.diem) { %>
+                                            <i class="fas fa-star"></i>
+                                        <% } else { %>
+                                            <i class="far fa-star"></i>
+                                        <% } %>
+                                    <% } %>
+                                </div>
+                                <% if (review.binh_luan) { %>
+                                    <p class="text-muted mb-0 text-truncate"><%= review.binh_luan %></p>
+                                <% } %>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <small class="text-muted"><%= new Date(review.ngay_tao).toLocaleDateString('vi-VN') %></small>
+                            </div>
+                        </div>
+                        <% }); %>
+                    <% } else { %>
+                        <p class="text-muted">Chưa có đánh giá gần đây.</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="card-header align-items-center d-flex">
+                    <h4 class="card-title mb-0 flex-grow-1">Sản phẩm được đánh giá cao</h4>
+                </div>
+                <div class="card-body">
+                    <% if (topProducts && topProducts.length > 0) { %>
+                        <% topProducts.forEach(function(product, index) { %>
+                        <div class="d-flex mb-3 pb-3 <%= index < topProducts.length - 1 ? 'border-bottom' : '' %>">
+                            <div class="flex-grow-1">
+                                <h6 class="fs-14 mb-1"><%= product.ten_san_pham %></h6>
+                                <p class="text-muted mb-1"><%= product.ten_danh_muc %></p>
+                                <div class="d-flex align-items-center">
+                                    <div class="text-warning me-2">
+                                        <% for(let i = 1; i <= 5; i++) { %>
+                                            <% if (i <= Math.round(product.diem_trung_binh)) { %>
+                                                <i class="fas fa-star"></i>
+                                            <% } else { %>
+                                                <i class="far fa-star"></i>
+                                            <% } %>
+                                        <% } %>
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success">
+                                        <%= parseFloat(product.diem_trung_binh).toFixed(1) %> 
+                                        (<%= product.so_luong_danh_gia %> đánh giá)
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <span class="badge bg-primary">#<%= index + 1 %></span>
+                            </div>
+                        </div>
+                        <% }); %>
+                    <% } else { %>
+                        <p class="text-muted">Chưa có sản phẩm nào được đánh giá.</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tự động submit form tìm kiếm khi nhập
+document.querySelector('input[name="search"]').addEventListener('keyup', function(e) {
+    if (e.key === 'Enter') {
+        this.form.submit();
+    }
+});
+</script>

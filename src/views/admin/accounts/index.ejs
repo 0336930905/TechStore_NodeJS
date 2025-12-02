@@ -1,0 +1,365 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Quản lý tài khoản</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-users text-primary me-2"></i>
+                Quản lý tài khoản
+            </h2>
+            <p class="text-muted mb-0">Quản lý tất cả tài khoản người dùng trong hệ thống</p>
+        </div>
+        <a href="/admin/accounts/create" class="btn btn-success btn-lg">
+            <i class="fas fa-user-plus me-2"></i>Thêm tài khoản mới
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng tài khoản
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= accounts ? accounts.length : 0 %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Tài khoản hoạt động
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= accounts ? accounts.filter(acc => acc.trang_thai_tai_khoan === 1).length : 0 %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Tài khoản bị khóa
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= accounts ? accounts.filter(acc => acc.trang_thai_tai_khoan === 0).length : 0 %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-lock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Quản trị viên
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <%= accounts ? accounts.filter(acc => acc.vai_tro === 'quan_tri').length : 0 %>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-shield fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accounts Table -->
+    <div class="card shadow">
+        <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-table me-2"></i>
+                        Danh sách tài khoản
+                    </h6>
+                </div>
+                <div class="col-auto">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-filter me-1"></i>Lọc
+                        </button>
+                        <button type="button" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-download me-1"></i>Xuất Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0 fw-bold">
+                                <i class="fas fa-hashtag me-2"></i>ID
+                            </th>
+                            <th class="border-0 fw-bold">
+                                <i class="fas fa-user me-2"></i>Họ tên
+                            </th>
+                            <th class="border-0 fw-bold">
+                                <i class="fas fa-envelope me-2"></i>Email
+                            </th>
+                            <th class="border-0 fw-bold">
+                                <i class="fas fa-user-tag me-2"></i>Vai trò
+                            </th>
+                            <th class="border-0 fw-bold">
+                                <i class="fas fa-toggle-on me-2"></i>Trạng thái
+                            </th>
+                            <th class="border-0 fw-bold">
+                                <i class="fas fa-calendar me-2"></i>Ngày tạo
+                            </th>
+                            <th class="border-0 fw-bold text-center">
+                                <i class="fas fa-cogs me-2"></i>Thao tác
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (accounts && accounts.length > 0) { %>
+                            <% accounts.forEach(account => { %>
+                                <tr class="align-middle">
+                                    <td class="fw-bold text-primary">#<%= account.id %></td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                                <%= account.ho_ten.charAt(0).toUpperCase() %>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold"><%= account.ho_ten %></div>
+                                                <small class="text-muted">ID: <%= account.id %></small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-envelope text-muted me-2"></i>
+                                        <%= account.email %>
+                                    </td>
+                                    <td>
+                                        <% if (account.vai_tro === 'quan_tri') { %>
+                                            <span class="badge bg-primary rounded-pill">
+                                                <i class="fas fa-user-shield me-1"></i>Quản trị viên
+                                            </span>
+                                        <% } else if (account.vai_tro === 'nhan_vien') { %>
+                                            <span class="badge bg-success rounded-pill">
+                                                <i class="fas fa-user-tie me-1"></i>Nhân viên
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary rounded-pill">
+                                                <i class="fas fa-user me-1"></i>Khách hàng
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (account.trang_thai_tai_khoan === 1) { %>
+                                            <span class="badge bg-success rounded-pill" data-bs-toggle="tooltip" title="Tài khoản đang hoạt động">
+                                                <i class="fas fa-check-circle me-1"></i>Hoạt động
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger rounded-pill" data-bs-toggle="tooltip" title="<%= account.ly_do_khoa || 'Tài khoản bị khóa' %>">
+                                                <i class="fas fa-lock me-1"></i>Bị khóa
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-calendar-alt text-muted me-2"></i>
+                                        <%= new Date(account.ngay_tao).toLocaleDateString('vi-VN') %>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <a href="/admin/accounts/edit/<%= account.id %>" 
+                                               class="btn btn-outline-primary btn-sm" 
+                                               data-bs-toggle="tooltip" 
+                                               title="Chỉnh sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="/admin/accounts/change-password/<%= account.id %>" 
+                                               class="btn btn-outline-warning btn-sm" 
+                                               data-bs-toggle="tooltip" 
+                                               title="Đổi mật khẩu">
+                                                <i class="fas fa-key"></i>
+                                            </a>
+                                            <% if (account.trang_thai_tai_khoan === 1) { %>
+                                                <a href="/admin/accounts/lock/<%= account.id %>" 
+                                                   class="btn btn-outline-danger btn-sm" 
+                                                   data-bs-toggle="tooltip" 
+                                                   title="Khóa tài khoản">
+                                                    <i class="fas fa-lock"></i>
+                                                </a>
+                                            <% } else { %>
+                                                <a href="/admin/accounts/unlock/<%= account.id %>" 
+                                                   class="btn btn-outline-success btn-sm" 
+                                                   data-bs-toggle="tooltip" 
+                                                   title="Mở khóa tài khoản">
+                                                    <i class="fas fa-unlock"></i>
+                                                </a>
+                                            <% } %>
+                                            <button type="button" 
+                                                    class="btn btn-outline-danger btn-sm" 
+                                                    data-bs-toggle="tooltip" 
+                                                    title="Xóa tài khoản"
+                                                    onclick="confirmDelete(<%= account.id %>, '<%= account.ho_ten %>')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-users fa-3x mb-3 d-block"></i>
+                                        <h5>Không có tài khoản nào</h5>
+                                        <p>Hãy thêm tài khoản đầu tiên cho hệ thống</p>
+                                        <a href="/admin/accounts/create" class="btn btn-primary">
+                                            <i class="fas fa-plus me-2"></i>Thêm tài khoản
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Xác nhận xóa tài khoản
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-user-times fa-4x text-danger mb-3"></i>
+                    <h5>Bạn có chắc chắn muốn xóa tài khoản này?</h5>
+                    <p class="text-muted mb-0">
+                        Tài khoản: <strong id="accountName"></strong><br>
+                        <small class="text-warning">
+                            <i class="fas fa-warning me-1"></i>
+                            Hành động này không thể hoàn tác!
+                        </small>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Hủy
+                </button>
+                <a href="#" id="deleteLink" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>Xóa tài khoản
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+.btn-sm {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+    .d-flex.gap-1 {
+        flex-direction: column;
+        gap: 0.25rem !important;
+    }
+    
+    .btn-sm {
+        width: 100%;
+        margin-bottom: 2px;
+    }
+}
+</style>
+
+<script>
+// Initialize tooltips
+const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+
+// Delete confirmation
+function confirmDelete(accountId, accountName) {
+    document.getElementById('accountName').textContent = accountName;
+    document.getElementById('deleteLink').href = `/admin/accounts/delete/${accountId}`;
+    
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    deleteModal.show();
+}
+</script>

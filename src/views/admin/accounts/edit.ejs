@@ -1,0 +1,266 @@
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin/accounts"><i class="fas fa-users"></i> Tài khoản</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fas fa-user-edit text-primary me-2"></i>
+                Chỉnh sửa tài khoản
+            </h2>
+            <p class="text-muted mb-0">Cập nhật thông tin tài khoản: <strong class="text-primary"><%= account.ho_ten %></strong></p>
+        </div>
+        <a href="/admin/accounts" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <!-- Account Info & Edit Form -->
+    <div class="row">
+        <!-- Account Info Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-id-card me-2"></i>
+                        Thông tin tài khoản
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="avatar-xl bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3">
+                        <i class="fas fa-user fa-2x"></i>
+                    </div>
+                    <h5 class="mb-1"><%= account.ho_ten %></h5>
+                    <p class="text-muted mb-3"><%= account.email %></p>
+                    
+                    <div class="row text-start">
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">ID tài khoản:</small>
+                            <div class="fw-bold">#<%= account.id %></div>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">Vai trò:</small>
+                            <div>
+                                <% if (account.vai_tro === 'quan_tri') { %>
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-user-shield me-1"></i>Quản trị viên
+                                    </span>
+                                <% } else if (account.vai_tro === 'nhan_vien') { %>
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-user-tie me-1"></i>Nhân viên
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-user me-1"></i>Khách hàng
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">Trạng thái:</small>
+                            <div>
+                                <% if (account.trang_thai_tai_khoan === 1) { %>
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check-circle me-1"></i>Hoạt động
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-lock me-1"></i>Bị khóa
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">Ngày tạo:</small>
+                            <div class="fw-bold">
+                                <i class="fas fa-calendar me-1"></i>
+                                <%= new Date(account.ngay_tao).toLocaleDateString('vi-VN') %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-grid gap-2">
+                        <a href="/admin/accounts/change-password/<%= account.id %>" class="btn btn-warning">
+                            <i class="fas fa-key me-2"></i>Đổi mật khẩu
+                        </a>
+                        <% if (account.trang_thai_tai_khoan === 1) { %>
+                            <a href="/admin/accounts/lock/<%= account.id %>" class="btn btn-outline-danger">
+                                <i class="fas fa-lock me-2"></i>Khóa tài khoản
+                            </a>
+                        <% } else { %>
+                            <a href="/admin/accounts/unlock/<%= account.id %>" class="btn btn-outline-success">
+                                <i class="fas fa-unlock me-2"></i>Mở khóa
+                            </a>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Cập nhật thông tin
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form action="/admin/accounts/edit/<%= account.id %>" method="POST" class="needs-validation" novalidate>
+                        <div class="row">
+                            <!-- Họ tên -->
+                            <div class="col-md-6 mb-3">
+                                <label for="ho_ten" class="form-label fw-semibold">
+                                    <i class="fas fa-user text-muted me-2"></i>
+                                    Họ và tên <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       id="ho_ten" 
+                                       name="ho_ten" 
+                                       value="<%= account.ho_ten %>" 
+                                       required>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập họ và tên
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label fw-semibold">
+                                    <i class="fas fa-envelope text-muted me-2"></i>
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input type="email" 
+                                       class="form-control form-control-lg" 
+                                       id="email" 
+                                       name="email" 
+                                       value="<%= account.email %>" 
+                                       required>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập email hợp lệ
+                                </div>
+                            </div>
+
+                          
+
+                            <!-- Vai trò -->
+                            <div class="col-md-6 mb-3">
+                                <label for="vai_tro" class="form-label fw-semibold">
+                                    <i class="fas fa-user-tag text-muted me-2"></i>
+                                    Vai trò <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-select-lg" id="vai_tro" name="vai_tro" required>
+                                    <option value="">-- Chọn vai trò --</option>
+                                    <option value="khach_hang" <%= account.vai_tro === 'khach_hang' ? 'selected' : '' %>>
+                                        Khách hàng
+                                    </option>
+                                    <option value="nhan_vien" <%= account.vai_tro === 'nhan_vien' ? 'selected' : '' %>>
+                                        Nhân viên
+                                    </option>
+                                    <option value="quan_tri" <%= account.vai_tro === 'quan_tri' ? 'selected' : '' %>>
+                                        Quản trị viên
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Vui lòng chọn vai trò
+                                </div>
+                            </div>
+
+                            <!-- Trạng thái -->
+                            <div class="col-12 mb-4">
+                                <label for="trang_thai_tai_khoan" class="form-label fw-semibold">
+                                    <i class="fas fa-toggle-on text-muted me-2"></i>
+                                    Trạng thái tài khoản <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-select-lg" id="trang_thai_tai_khoan" name="trang_thai_tai_khoan" required>
+                                    <option value="1" <%= account.trang_thai_tai_khoan === 1 ? 'selected' : '' %>>
+                                        <i class="fas fa-check-circle"></i> Hoạt động
+                                    </option>
+                                    <option value="0" <%= account.trang_thai_tai_khoan === 0 ? 'selected' : '' %>>
+                                        <i class="fas fa-lock"></i> Bị khóa
+                                    </option>
+                                </select>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Tài khoản bị khóa sẽ không thể đăng nhập vào hệ thống
+                                </div>
+                                <div class="invalid-feedback">
+                                    Vui lòng chọn trạng thái
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/admin/accounts" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save me-2"></i>Cập nhật tài khoản
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-xl {
+    width: 80px;
+    height: 80px;
+    font-size: 2rem;
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+@media (max-width: 768px) {
+    .btn-lg {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+</style>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+    
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>
